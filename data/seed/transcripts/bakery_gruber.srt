@@ -1,0 +1,15 @@
+1
+00:00:02,000 --> 00:00:06,000
+Lisa Gruber: We want to refresh the shelving behind the counter.
+
+2
+00:00:06,500 --> 00:00:12,000
+Tom Becker: How many units, and which size?
+
+3
+00:00:12,500 --> 00:00:19,000
+Lisa Gruber: Eight shelving units, 120 wide, 200 high, 40 deep, four shelves each, oak decor.
+
+4
+00:00:19,500 --> 00:00:25,000
+Lisa Gruber: The budget should stay under twenty thousand, and we close for one week in February.

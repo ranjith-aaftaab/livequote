@@ -1,0 +1,177 @@
+material_id,name_en,category,unit,pack_size,price_net,supplier,price_date,price_source,verified,waste_class,notes
+SH-CHIP-RAW-16,"Chipboard raw P2 16 mm, 2800x2070",sheet,m2,5.796,38.50,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,per sheet 2800x2070
+SH-CHIP-MEL-16,"Melamine-faced chipboard white 16 mm, 2800x2070",sheet,m2,5.796,59.68,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,per sheet 2800x2070
+SH-CHIP-MELD-16,"Melamine-faced chipboard oak decor 16 mm, 2800x2070",sheet,m2,5.796,69.30,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,per sheet 2800x2070
+SH-CHIP-RAW-19,"Chipboard raw P2 19 mm, 2800x2070",sheet,m2,5.796,43.90,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,per sheet 2800x2070
+SH-CHIP-MEL-19,"Melamine-faced chipboard white 19 mm, 2800x2070",sheet,m2,5.796,68.05,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,per sheet 2800x2070
+SH-CHIP-MELD-19,"Melamine-faced chipboard oak decor 19 mm, 2800x2070",sheet,m2,5.796,79.02,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,per sheet 2800x2070
+SH-MDF-12,"MDF raw 12 mm, 2500x1250",sheet,m2,3.125,29.50,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,per sheet 2500x1250
+SH-MDF-19,"MDF raw 19 mm, 2500x1250",sheet,m2,3.125,42.90,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,per sheet 2500x1250
+SH-MDF-25,"MDF raw 25 mm, 2500x1250",sheet,m2,3.125,55.90,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,per sheet 2500x1250
+SH-MDF-LAQ-19,"MDF lacquer-ready primed 19 mm, 2500x1250",sheet,m2,3.125,68.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,
+SH-MDF-MR-19,"MDF moisture resistant 19 mm, 2500x1250",sheet,m2,3.125,57.50,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,
+SH-BIRCH-12,"Birch plywood BB/BB 12 mm, 2500x1250",sheet,m2,3.125,89.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,per sheet 2500x1250
+SH-BIRCH-18,"Birch plywood BB/BB 18 mm, 2500x1250",sheet,m2,3.125,119.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,per sheet 2500x1250
+SH-BIRCH-21,"Birch plywood BB/BB 21 mm, 2500x1250",sheet,m2,3.125,136.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,per sheet 2500x1250
+SH-BIRCH-24,"Birch plywood BB/BB 24 mm, 2500x1250",sheet,m2,3.125,155.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,per sheet 2500x1250
+SH-BIRCH-FILM-18,"Birch plywood film-faced 18 mm, 2500x1250",sheet,m2,3.125,128.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,
+SH-BLOCK-19,"Blockboard spruce core 19 mm, 2500x1250",sheet,m2,3.125,74.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,
+SH-BLOCK-25,"Blockboard spruce core 25 mm, 2500x1250",sheet,m2,3.125,89.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,
+SH-HPL-08,"HPL laminate 0.8 mm plain colour, 3050x1300",sheet,m2,3.965,58.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,
+SH-HPL-COMP-12,"HPL compact panel 12 mm, 3050x1300",sheet,m2,3.965,395.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,
+SH-VEN-OAK-19,"Oak-veneered MDF 19 mm, 2500x1250",sheet,m2,3.125,149.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,
+SH-VEN-WAL-19,"Walnut-veneered MDF 19 mm, 2500x1250",sheet,m2,3.125,229.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,
+SH-VEN-ASH-19,"Ash-veneered MDF 19 mm, 2500x1250",sheet,m2,3.125,159.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,
+SH-OSB-18,"OSB/3 18 mm, 2500x1250",sheet,m2,3.125,24.90,Timber wholesaler Franconia (example),2026-11-02,sampled from public online shop,false,sheet,
+SH-OSB-22,"OSB/3 22 mm tongue and groove, 2500x675",sheet,m2,1.6875,15.90,Timber wholesaler Franconia (example),2026-11-02,sampled from public online shop,false,sheet,
+SH-HDF-3,"HDF back panel 3 mm white, 2800x2070",sheet,m2,5.796,19.80,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,
+SH-PB-WORKTOP-38-OAK,"Laminate worktop oak decor 38 mm, 4100x600",worktop,m2,2.46,129.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,
+SH-PB-WORKTOP-38-WHT,"Laminate worktop white 38 mm, 4100x600",worktop,m2,2.46,109.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,
+SH-WORKTOP-OAK-40,"Solid oak worktop 40 mm, 3000x620",worktop,m2,1.86,359.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,
+SH-GYP-125,"Plasterboard 12.5 mm, 2600x1250",sheet,m2,3.25,8.90,Timber wholesaler Franconia (example),2026-11-02,sampled from public online shop,false,sheet,
+SW-OAK-GP-19,"Oak glued panel 19 mm, continuous lamella",solid_timber,m2,1,86.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,cut to size
+SW-OAK-GP-27,"Oak glued panel 27 mm, continuous lamella",solid_timber,m2,1,112.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,cut to size
+SW-OAK-GP-40,"Oak glued panel 40 mm, continuous lamella",solid_timber,m2,1,158.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,cut to size
+SW-BEECH-GP-19,"Beech glued panel 19 mm, continuous lamella",solid_timber,m2,1,62.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,cut to size
+SW-BEECH-GP-27,"Beech glued panel 27 mm, continuous lamella",solid_timber,m2,1,79.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,cut to size
+SW-BEECH-GP-40,"Beech glued panel 40 mm, continuous lamella",solid_timber,m2,1,109.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,cut to size
+SW-ASH-GP-27,"Ash glued panel 27 mm, continuous lamella",solid_timber,m2,1,94.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,cut to size
+SW-MAPLE-GP-27,"Maple glued panel 27 mm, continuous lamella",solid_timber,m2,1,124.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,cut to size
+SW-SPRUCE-GP-19,"Spruce glued panel 19 mm, continuous lamella",solid_timber,m2,1,31.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,cut to size
+SW-SPRUCE-GP-27,"Spruce glued panel 27 mm, continuous lamella",solid_timber,m2,1,39.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,cut to size
+SW-SPRUCE-GP-40,"Spruce glued panel 40 mm, continuous lamella",solid_timber,m2,1,52.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,cut to size
+SW-PINE-GP-19,"Pine glued panel 19 mm, continuous lamella",solid_timber,m2,1,29.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,cut to size
+SW-PINE-GP-27,"Pine glued panel 27 mm, continuous lamella",solid_timber,m2,1,36.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,cut to size
+SW-OAK-PLANK,Oak sawn plank kiln-dried 52 mm,solid_timber,m3,1,2450.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,
+SW-BEECH-PLANK,Beech sawn plank kiln-dried 52 mm,solid_timber,m3,1,1350.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,
+SW-ASH-PLANK,Ash sawn plank kiln-dried 52 mm,solid_timber,m3,1,1500.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,
+SW-MAPLE-PLANK,Maple sawn plank kiln-dried 52 mm,solid_timber,m3,1,2100.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,
+SW-SPRUCE-BAT-24x48,Spruce batten planed 24x48 mm,solid_timber,m,1,1.35,Timber wholesaler Franconia (example),2026-11-02,sampled from public online shop,false,solid_timber,
+SW-SPRUCE-BAT-30x50,Spruce batten planed 30x50 mm,solid_timber,m,1,1.75,Timber wholesaler Franconia (example),2026-11-02,sampled from public online shop,false,solid_timber,
+SW-SPRUCE-BAT-40x60,Spruce batten planed 40x60 mm,solid_timber,m,1,2.60,Timber wholesaler Franconia (example),2026-11-02,sampled from public online shop,false,solid_timber,
+SW-SPRUCE-BAT-60x60,Spruce batten planed 60x60 mm,solid_timber,m,1,3.90,Timber wholesaler Franconia (example),2026-11-02,sampled from public online shop,false,solid_timber,
+SW-SPRUCE-KVH-80x80,Structural timber KVH 80x80 mm,solid_timber,m,1,7.80,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,
+SW-SPRUCE-KVH-100x100,Structural timber KVH 100x100 mm,solid_timber,m,1,11.90,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,
+SW-OAK-SQ-60,Oak squared leg blank 60x60 mm,solid_timber,m,1,24.50,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,
+SW-BEECH-SQ-50,Beech squared leg blank 50x50 mm,solid_timber,m,1,11.80,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,
+SW-OAK-RAIL-22x90,Oak rail planed 22x90 mm,solid_timber,m,1,14.20,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,
+SW-BEECH-RAIL-22x90,Beech rail planed 22x90 mm,solid_timber,m,1,8.40,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,
+ED-ABS-23-WHT,ABS edge band 2 mm white 23 mm,edging,m,1,0.42,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,small_parts,
+ED-ABS-23-OAK,ABS edge band 2 mm oak decor 23 mm,edging,m,1,0.53,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,small_parts,
+ED-ABS-43-WHT,ABS edge band 2 mm white 43 mm,edging,m,1,0.69,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,small_parts,
+ED-ABS-43-OAK,ABS edge band 2 mm oak decor 43 mm,edging,m,1,0.86,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,small_parts,
+ED-SOLID-OAK-5x25,Solid oak edging 5x25 mm,edging,m,1,2.90,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,solid_timber,
+ED-VEN-OAK-24,Oak veneer edge band pre-glued 24 mm,edging,m,1,0.95,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,small_parts,
+ED-VENEER-OAK,Oak veneer sheet 0.6 mm,edging,m2,1,14.50,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,
+ME-STL-SQ-20x20x2,Steel square/rect tube S235 20x20x2 mm,metal,m,1,3.20,Steel trader Nuremberg (example),2026-11-02,"indicative wholesale price, Franconia region",false,metal,6 m lengths
+ME-STL-SQ-30x30x2,Steel square/rect tube S235 30x30x2 mm,metal,m,1,4.60,Steel trader Nuremberg (example),2026-11-02,"indicative wholesale price, Franconia region",false,metal,6 m lengths
+ME-STL-SQ-40x40x2,Steel square/rect tube S235 40x40x2 mm,metal,m,1,6.40,Steel trader Nuremberg (example),2026-11-02,"indicative wholesale price, Franconia region",false,metal,6 m lengths
+ME-STL-SQ-50x50x3,Steel square/rect tube S235 50x50x3 mm,metal,m,1,11.20,Steel trader Nuremberg (example),2026-11-02,"indicative wholesale price, Franconia region",false,metal,6 m lengths
+ME-STL-SQ-40x20x2,Steel square/rect tube S235 40x20x2 mm,metal,m,1,4.90,Steel trader Nuremberg (example),2026-11-02,"indicative wholesale price, Franconia region",false,metal,6 m lengths
+ME-STL-SQ-60x40x3,Steel square/rect tube S235 60x40x3 mm,metal,m,1,12.80,Steel trader Nuremberg (example),2026-11-02,"indicative wholesale price, Franconia region",false,metal,6 m lengths
+ME-STL-RT-25,Steel round tube 25 x 2 mm,metal,m,1,3.40,Steel trader Nuremberg (example),2026-11-02,"indicative wholesale price, Franconia region",false,metal,
+ME-STL-RT-33.7,Steel round tube 33.7 x 2 mm,metal,m,1,4.80,Steel trader Nuremberg (example),2026-11-02,"indicative wholesale price, Franconia region",false,metal,
+ME-STL-RT-42.4,Steel round tube 42.4 x 2 mm,metal,m,1,6.20,Steel trader Nuremberg (example),2026-11-02,"indicative wholesale price, Franconia region",false,metal,
+ME-STL-FLAT-30x5,Steel flat bar 30x5 mm,metal,m,1,2.10,Steel trader Nuremberg (example),2026-11-02,"indicative wholesale price, Franconia region",false,metal,
+ME-STL-FLAT-40x5,Steel flat bar 40x5 mm,metal,m,1,2.70,Steel trader Nuremberg (example),2026-11-02,"indicative wholesale price, Franconia region",false,metal,
+ME-STL-FLAT-50x8,Steel flat bar 50x8 mm,metal,m,1,5.40,Steel trader Nuremberg (example),2026-11-02,"indicative wholesale price, Franconia region",false,metal,
+ME-STL-ANG-30x30x3,Steel angle 30x30x3 mm,metal,m,1,2.60,Steel trader Nuremberg (example),2026-11-02,"indicative wholesale price, Franconia region",false,metal,
+ME-STL-ANG-40x40x4,Steel angle 40x40x4 mm,metal,m,1,4.10,Steel trader Nuremberg (example),2026-11-02,"indicative wholesale price, Franconia region",false,metal,
+ME-SS-SHEET-1,Stainless steel sheet 1.4301 1.0 mm brushed,metal,m2,1,72.00,Steel trader Nuremberg (example),2026-11-02,"indicative wholesale price, Franconia region",false,metal,
+ME-SS-SHEET-15,Stainless steel sheet 1.4301 1.5 mm brushed,metal,m2,1,104.00,Steel trader Nuremberg (example),2026-11-02,"indicative wholesale price, Franconia region",false,metal,
+ME-STL-SHEET-2,Steel sheet DC01 2 mm,metal,m2,1,32.00,Steel trader Nuremberg (example),2026-11-02,"indicative wholesale price, Franconia region",false,metal,
+ME-ALU-SHEET-2,Aluminium sheet 2 mm,metal,m2,1,46.00,Steel trader Nuremberg (example),2026-11-02,"indicative wholesale price, Franconia region",false,metal,
+ME-ALU-SLOT-40,Aluminium slot profile 40x40 B-type,metal,m,1,13.90,Steel trader Nuremberg (example),2026-11-02,sampled from public online shop,false,metal,
+ME-ALU-SLOT-30,Aluminium slot profile 30x30 B-type,metal,m,1,8.90,Steel trader Nuremberg (example),2026-11-02,sampled from public online shop,false,metal,
+ME-ALU-ANG-30,Aluminium angle 30x30x2 mm,metal,m,1,3.20,Steel trader Nuremberg (example),2026-11-02,sampled from public online shop,false,metal,
+ME-ALU-U-20,Aluminium U-channel 20x20x2 mm,metal,m,1,3.60,Steel trader Nuremberg (example),2026-11-02,sampled from public online shop,false,metal,
+ME-BRASS-ANG-20,Brass angle profile 20x20x2 mm,metal,m,1,18.50,Steel trader Nuremberg (example),2026-11-02,sampled from public online shop,false,metal,
+ME-BRASS-FLAT-30,Brass flat bar 30x3 mm,metal,m,1,21.00,Steel trader Nuremberg (example),2026-11-02,sampled from public online shop,false,metal,
+ME-POWDERCOAT,"Powder coating of steel parts, RAL standard",metal,m2,1,28.00,Service provider (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,subcontracted
+FA-SCREW-3.5x30,"Wood screw Torx 3.5x30 mm, zinc",fastener,pc,500,9.90,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,pack of 500
+FA-SCREW-4x40,"Wood screw Torx 4x40 mm, zinc",fastener,pc,500,14.90,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,pack of 500
+FA-SCREW-5x60,"Wood screw Torx 5x60 mm, zinc",fastener,pc,200,13.50,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,pack of 200
+FA-SCREW-4x16,"Wood screw Torx 4x16 mm, zinc",fastener,pc,1000,11.90,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,pack of 1000
+FA-CHIP-4x30,Chipboard screw 4x30 mm,fastener,pc,1000,16.50,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,pack of 1000
+FA-CHIP-4x50,Chipboard screw 4x50 mm,fastener,pc,500,14.20,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,pack of 500
+FA-MSCREW-M6,"Machine screw M6x40 with nut, zinc",fastener,pc,100,12.40,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,
+FA-MSCREW-M8,"Machine screw M8x60 with nut, zinc",fastener,pc,50,13.80,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,
+FA-INSERT-M6,Threaded insert M6 for wood,fastener,pc,100,24.90,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,
+FA-CARRIAGE-M8,Carriage bolt M8x80 with nut,fastener,pc,50,15.90,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,
+FA-DOWEL-8,Beech dowel 8x40 mm,fastener,pc,1000,9.80,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,
+FA-LAMELLO-20,Lamello biscuit size 20,fastener,pc,1000,24.00,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,
+FA-BRACKET-40,Angle bracket 40x40x40 mm,fastener,pc,50,11.50,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,
+FA-BRACKET-60,Angle bracket 60x60x60 mm reinforced,fastener,pc,25,13.90,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,
+FA-PERF-PLATE,Perforated plate 40x120 mm,fastener,pc,25,9.50,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,
+FA-ANCHOR-8,Wall anchor 8 mm nylon with screw,fastener,pc,100,12.90,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,
+FA-ANCHOR-HEAVY,Heavy-duty frame anchor 10x100,fastener,pc,50,29.50,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,
+FA-CONNECTOR-CAM,Cam lock connector 15 mm with bolt,fastener,pc,100,18.90,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,
+FA-GLUE-D3,"Wood glue PVAc D3, 750 g",adhesive,pc,1,9.90,Hardware specialist (example),2026-11-02,sampled from public online shop,false,none,
+FA-GLUE-D4,"Wood glue D4 water resistant, 750 g",adhesive,pc,1,14.50,Hardware specialist (example),2026-11-02,sampled from public online shop,false,none,
+FA-ADH-ASSEMBLY,Assembly adhesive cartridge 290 ml (approx. 12 running m),adhesive,pc,1,8.90,Hardware specialist (example),2026-11-02,sampled from public online shop,false,none,
+FA-SILICONE,Sanitary silicone 310 ml,adhesive,pc,1,7.80,Hardware specialist (example),2026-11-02,sampled from public online shop,false,none,
+FA-ABRASIVE-P120,Abrasive disc 150 mm P120,abrasive,pc,50,21.50,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,
+FA-ABRASIVE-P180,Abrasive disc 150 mm P180,abrasive,pc,50,21.50,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,
+HW-HINGE-110,"Cup hinge 110 deg soft-close, with plate",hardware,pc,1,4.90,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+HW-HINGE-165,"Cup hinge 165 deg, with plate",hardware,pc,1,9.80,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+HW-RUNNER-450,"Full-extension drawer runner 450 mm soft-close, pair",hardware,pc,1,24.90,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+HW-RUNNER-500,"Full-extension drawer runner 500 mm soft-close, pair",hardware,pc,1,26.90,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+HW-HANDLE-BAR-160,Bar handle stainless 160 mm,hardware,pc,1,5.40,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+HW-HANDLE-RECESS,Recessed handle aluminium,hardware,pc,1,7.90,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+HW-PUSH-OPEN,Push-to-open unit,hardware,pc,1,6.20,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+HW-SHELF-PIN-5,Shelf support pin 5 mm nickel,hardware,pc,100,6.90,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,
+HW-SHELF-BRACKET,Concealed shelf bracket 150 mm,hardware,pc,1,8.90,Hardware specialist (example),2026-11-02,sampled from public online shop,false,none,
+HW-WALL-RAIL,Steel wall rail 2000 mm for hanging cabinets,hardware,pc,1,18.50,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+HW-CAB-HANGER,"Cabinet hanger pair, adjustable",hardware,pc,1,4.60,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+HW-FOOT-LEVEL,"Levelling foot M8, 40 mm plate",hardware,pc,1,1.90,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+HW-FOOT-PLINTH,Plinth leg adjustable 100-150 mm,hardware,pc,1,1.60,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+HW-FOOT-FURN-OAK,Furniture foot oak tapered 150 mm,hardware,pc,1,9.90,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+HW-CASTOR-75,Castor 75 mm swivel with brake,hardware,pc,1,8.70,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+HW-LOCK-CAM,Cam lock for drawer or door,hardware,pc,1,5.90,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+HW-LOCK-GLASS,Glass door lock for display case,hardware,pc,1,14.90,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+HW-GLASS-HINGE,"Glass door hinge, pair",hardware,pc,1,22.00,Hardware specialist (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+HW-PLINTH-CLIP,Plinth clip,hardware,pc,50,9.90,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,
+FI-HARDWAX-OIL,"Hard-wax oil clear, 2.5 l",finish,l,2.5,95.00,Paint and finishes trade (example),2026-11-02,sampled from public online shop,false,none,approx. 50 ml per m2 per coat
+FI-LACQUER-PU,"PU lacquer clear matt, 5 l",finish,l,5,129.00,Paint and finishes trade (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+FI-LACQUER-PIG,"Pigmented lacquer RAL, 5 l",finish,l,5,164.00,Paint and finishes trade (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+FI-PRIMER,"Primer for MDF, 5 l",finish,l,5,74.00,Paint and finishes trade (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+FI-WALLPAINT,"Wall paint white interior, 12.5 l",finish,l,12.5,58.00,Paint and finishes trade (example),2026-11-02,sampled from public online shop,false,none,
+FI-STAIN,"Water-based stain, 1 l",finish,l,1,24.00,Paint and finishes trade (example),2026-11-02,sampled from public online shop,false,none,
+FI-WAX,"Furniture wax, 0.5 l",finish,l,0.5,16.50,Paint and finishes trade (example),2026-11-02,sampled from public online shop,false,none,
+FI-METAL-PAINT,"Metal protective paint, 2.5 l",finish,l,2.5,62.00,Paint and finishes trade (example),2026-11-02,sampled from public online shop,false,none,
+FI-MASKING,Masking tape 50 m,finish,pc,1,4.90,Paint and finishes trade (example),2026-11-02,sampled from public online shop,false,none,
+EL-LED-PROFILE,"Aluminium LED profile with diffuser, 2 m",electrical,m,2,18.80,Electrical wholesaler (example),2026-11-02,sampled from public online shop,false,small_parts,
+EL-LED-PROFILE-REC,"Recessed LED profile, 2 m",electrical,m,2,24.60,Electrical wholesaler (example),2026-11-02,sampled from public online shop,false,small_parts,
+EL-LED-STRIP,"LED strip 24 V 3000 K, 5 m reel",electrical,m,5,39.00,Electrical wholesaler (example),2026-11-02,sampled from public online shop,false,small_parts,
+EL-LED-STRIP-HI,"LED strip 24 V high output CRI 90, 5 m reel",electrical,m,5,64.00,Electrical wholesaler (example),2026-11-02,sampled from public online shop,false,small_parts,
+EL-PSU-60,LED power supply 24 V 60 W,electrical,pc,1,29.00,Electrical wholesaler (example),2026-11-02,sampled from public online shop,false,none,
+EL-PSU-150,LED power supply 24 V 150 W,electrical,pc,1,54.00,Electrical wholesaler (example),2026-11-02,sampled from public online shop,false,none,
+EL-CABLE-NYM,Cable NYM-J 3x1.5 mm2,electrical,m,50,42.00,Electrical wholesaler (example),2026-11-02,sampled from public online shop,false,small_parts,
+EL-CABLE-LV,Low-voltage cable 2x0.75 mm2,electrical,m,25,14.50,Electrical wholesaler (example),2026-11-02,sampled from public online shop,false,small_parts,
+EL-SOCKET-DESK,Desk socket unit 3x Schuko + 2 USB,electrical,pc,1,48.00,Electrical wholesaler (example),2026-11-02,sampled from public online shop,false,none,
+EL-SOCKET-POP,Pop-up socket unit for worktops,electrical,pc,1,89.00,Electrical wholesaler (example),2026-11-02,sampled from public online shop,false,none,
+EL-SWITCH-SENSOR,Touch dimmer sensor for LED,electrical,pc,1,19.00,Electrical wholesaler (example),2026-11-02,sampled from public online shop,false,none,
+EL-SPOT-LED,LED furniture spot 3 W,electrical,pc,1,16.50,Electrical wholesaler (example),2026-11-02,sampled from public online shop,false,none,
+GL-FLOAT-4,Float glass 4 mm cut to size,glass,m2,1,39.00,Glass workshop Fürth (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+GL-FLOAT-6,Float glass 6 mm cut to size,glass,m2,1,52.00,Glass workshop Fürth (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+GL-ESG-6,"Toughened safety glass 6 mm, polished edges",glass,m2,1,98.00,Glass workshop Fürth (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,lead time 2 weeks
+GL-ESG-8,"Toughened safety glass 8 mm, polished edges",glass,m2,1,124.00,Glass workshop Fürth (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+GL-VSG-88,Laminated safety glass 8.8 mm,glass,m2,1,168.00,Glass workshop Fürth (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+GL-MIRROR-4,Mirror 4 mm cut to size,glass,m2,1,58.00,Glass workshop Fürth (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+GL-ACRYLIC-5,Acrylic sheet clear 5 mm,glass,m2,1,74.00,Glass workshop Fürth (example),2026-11-02,sampled from public online shop,false,sheet,
+GL-ACRYLIC-OPAL-3,Acrylic sheet opal 3 mm,glass,m2,1,52.00,Glass workshop Fürth (example),2026-11-02,sampled from public online shop,false,sheet,
+OT-UPHOLSTERY-FOAM,Upholstery foam 40 mm RG35,upholstery,m2,1,32.00,Hardware specialist (example),2026-11-02,sampled from public online shop,false,sheet,rough value
+OT-UPHOLSTERY-FABRIC,Upholstery fabric contract grade,upholstery,m,1,38.00,Hardware specialist (example),2026-11-02,sampled from public online shop,false,sheet,rough value
+OT-FELT-PAD,Felt pad 25 mm,hardware,pc,100,6.50,Hardware specialist (example),2026-11-02,sampled from public online shop,false,small_parts,
+OT-CORK-4,Cork sheet 4 mm,sheet,m2,1,18.00,Hardware specialist (example),2026-11-02,sampled from public online shop,false,sheet,
+OT-LINOLEUM-25,Furniture linoleum 2.5 mm,sheet,m2,1,49.00,Timber wholesaler Franconia (example),2026-11-02,"indicative wholesale price, Franconia region",false,sheet,
+OT-PROTECT-FILM,"Floor protection film, 50 m2 roll",consumable,pc,1,27.00,Hardware specialist (example),2026-11-02,sampled from public online shop,false,none,
+SV-TRANSPORT,"Transport van with driver, per trip within 50 km",service,pc,1,180.00,Service provider (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+SV-TRANSPORT-TRUCK,"Transport 7.5 t truck with driver, per day",service,pc,1,690.00,Service provider (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+SV-DISPOSAL,"Disposal of offcuts and packaging, per m3",service,m3,1,85.00,Service provider (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+SV-SCAFFOLD,"Mobile scaffold rental, per week",service,pc,1,240.00,Service provider (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+SV-LIFT,"Scissor lift rental, per day",service,pc,1,210.00,Service provider (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+SV-ELECTRICIAN,"Electrical subcontractor connection, lump sum per circuit",service,pc,1,320.00,Service provider (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+SV-CNC,"CNC nesting service, per sheet",service,pc,1,38.00,Service provider (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+SV-GLASS-INSTALL,"Glass installer, per visit",service,pc,1,260.00,Glass workshop Fürth (example),2026-11-02,"indicative wholesale price, Franconia region",false,none,
+GL-CURVED-6,Curved toughened glass 6 mm,glass,m2,1,410.00,Glass workshop Fürth (example),2025-11-10,"indicative wholesale price, Franconia region",false,none,"stale price, re-quote"

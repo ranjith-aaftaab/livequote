@@ -1,0 +1,37 @@
+template_id: counter
+name: Counter
+formula_version: "1.0"
+size: "length * height / 1000000"
+synonyms: [counter, counters, sales counter, service counter, bar counter, checkout, till counter, reception desk, theke, tresen, verkaufstheke]
+required:
+  length: {unit: mm, min: 600, max: 6000}
+  depth: {unit: mm, min: 400, max: 1200}
+  height: {unit: mm, min: 700, max: 1250}
+  body_material: {choices: [melamine_white, melamine_oak, mdf_lacquer, oak_veneer]}
+  top_material: {choices: [laminate_oak, laminate_white, solid_oak, hpl_compact]}
+optional:
+  shelves: {unit: pc, min: 0, max: 6, default: 1}
+material_slots:
+  body:
+    key: [body_material]
+    map: {melamine_white: SH-CHIP-MEL-19, melamine_oak: SH-CHIP-MELD-19, mdf_lacquer: SH-MDF-LAQ-19, oak_veneer: SH-VEN-OAK-19}
+  top:
+    key: [top_material]
+    map: {laminate_oak: SH-PB-WORKTOP-38-OAK, laminate_white: SH-PB-WORKTOP-38-WHT, solid_oak: SH-WORKTOP-OAK-40, hpl_compact: SH-HPL-COMP-12}
+bom:
+  - {id: carcass, label: "Carcass panels (front, sides, base)", slot: body, qty: "(length * height + 2 * depth * height + length * depth) / 1000000", unit: m2, module: counter_frame}
+  - {id: shelves, label: Internal shelves, slot: body, qty: "shelves * length * (depth - 50) / 1000000", unit: m2}
+  - {id: top, label: Counter top, slot: top, qty: "length * depth / 1000000", unit: m2}
+  - {id: edge, label: ABS edge band, material: ED-ABS-23-WHT, qty: "(2 * length + 4 * height + 2 * depth) / 1000 + shelves * length / 1000", unit: m}
+  - {id: plinth_legs, label: Plinth legs, material: HW-FOOT-PLINTH, qty: "4 + 2 * (length / 1000)", unit: pc}
+  - {id: screws, label: Chipboard screws 4x50, material: FA-CHIP-4x50, qty: "40 + 8 * shelves", unit: pc}
+  - {id: anchors, label: Wall and floor anchors, material: FA-ANCHOR-8, qty: "6", unit: pc}
+labour:
+  - {id: cut, label: Cut and edge panels, role: LR-JOURNEYMAN, phase: workshop, minutes: "240 + 90 * length / 1000"}
+  - {id: machine, label: Machine time, role: LR-MACHINE, phase: workshop, minutes: "60 + 30 * length / 1000"}
+  - {id: assemble, label: Assemble carcass, role: LR-JOURNEYMAN, phase: workshop, minutes: "360 + 120 * length / 1000", module: counter_frame}
+  - {id: drawings, label: Workshop drawing, role: LR-MASTER, phase: drawings, minutes: "360"}
+  - {id: install, label: Install and level on site, role: LR-FITTER, phase: installation, minutes: "240 + 60 * length / 1000"}
+  - {id: install_helper, label: Installation helper, role: LR-HELPER, phase: installation, minutes: "240 + 60 * length / 1000"}
+modules:
+  counter_frame: {label: Standard internal counter frame, reusable: true}

@@ -1,0 +1,36 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: check-yaml
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff
+        args: ["--fix"]
+      - id: ruff-format
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.24.0
+    hooks:
+      - id: gitleaks
+  - repo: local
+    hooks:
+      - id: mypy-strict
+        name: mypy --strict
+        entry: bash -c "cd backend && python -m mypy --strict app"
+        language: system
+        pass_filenames: false
+      - id: eslint
+        name: eslint
+        entry: bash -c "cd frontend && npm run lint"
+        language: system
+        pass_filenames: false
+      - id: no-todo
+        name: no TODO or FIXME
+        entry: bash -c '! git grep -nE "TO''DO|FIX''ME" -- backend frontend/src'
+        language: system
+        pass_filenames: false

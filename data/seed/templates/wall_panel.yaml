@@ -1,0 +1,23 @@
+template_id: wall_panel
+name: Wall panel
+formula_version: "1.0"
+size: "width * height / 1000000"
+synonyms: [wall panel, wall panelling, panelled, panelling, wall cladding, slatwall, feature wall, wandverkleidung, wandpaneel]
+required:
+  width: {unit: mm, min: 300, max: 12000}
+  height: {unit: mm, min: 300, max: 4000}
+  material: {choices: [oak_veneer, walnut_veneer, mdf_lacquer, melamine_white, birch_plywood]}
+material_slots:
+  face:
+    key: [material]
+    map: {oak_veneer: SH-VEN-OAK-19, walnut_veneer: SH-VEN-WAL-19, mdf_lacquer: SH-MDF-LAQ-19, melamine_white: SH-CHIP-MEL-19, birch_plywood: SH-BIRCH-18}
+bom:
+  - {id: face, label: Panel face, slot: face, qty: "width * height / 1000000", unit: m2}
+  - {id: battens, label: Spruce battens substructure, material: SW-SPRUCE-BAT-24x48, qty: "(width / 400 + 1) * height / 1000", unit: m}
+  - {id: anchors, label: Wall anchors, material: FA-ANCHOR-8, qty: "6 * width * height / 1000000", unit: pc}
+  - {id: screws, label: Wood screws 3.5x30, material: FA-SCREW-3.5x30, qty: "20 * width * height / 1000000", unit: pc}
+  - {id: adhesive, label: Assembly adhesive, material: FA-ADH-ASSEMBLY, qty: "(width / 400 + 1) * height / 1000 / 12", unit: pc}
+labour:
+  - {id: cut, label: Cut panels, role: LR-JOURNEYMAN, phase: workshop, minutes: "30 + 25 * width * height / 1000000"}
+  - {id: machine, label: Machine time, role: LR-MACHINE, phase: workshop, minutes: "10 * width * height / 1000000"}
+  - {id: install, label: Install substructure and panels, role: LR-FITTER, phase: installation, minutes: "60 + 45 * width * height / 1000000"}

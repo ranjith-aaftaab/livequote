@@ -1,0 +1,21 @@
+{
+  "company": {"name": "ShopfitCo GmbH (fictional demo)", "street": "Musterstraße 1 (example)", "city": "90402 Nuremberg", "vat_id": "DE000000000 (example)", "tax_number": "241/000/00000 (example)", "iban": "DE00 0000 0000 0000 0000 00 (example)"},
+  "waste_by_class": {"sheet": "0.12", "solid_timber": "0.08", "small_parts": "0.05", "metal": "0.05", "none": "0.00"},
+  "workshop_setup": {"policy_id": "POL-SETUP-1", "hours": "6", "rate_id": "LR-JOURNEYMAN", "machine_hours": "2"},
+  "overhead_surcharge": "0.15",
+  "risk_profit_surcharge": "0.15",
+  "min_margin_warning": "0.15",
+  "min_project_value": "35000",
+  "deposit_percent": "0.30",
+  "revision_allowance": "0.05",
+  "revision_pause_threshold": "0.10",
+  "price_freshness_days": 180,
+  "vat_rate": "0.19",
+  "quote_validity_days": 30,
+  "payment_terms_days": 14,
+  "override_reason_threshold": "0.05",
+  "confidence_threshold": "0.80",
+  "service_postcode_prefixes": ["90", "91", "92", "95", "96", "97"],
+  "discount_rules": [{"rule_id": "DISC-REPEAT-3", "description": "Repeat client, third project or later", "percent": "0.03"}],
+  "capacity": {"founders": "50", "workshop": "120", "fitters": "120", "load_ceiling": "0.85", "aggressive_factor": "0.5", "buffer_method": "half_removed_safety"}
+}

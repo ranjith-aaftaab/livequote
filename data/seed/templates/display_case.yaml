@@ -1,0 +1,26 @@
+template_id: display_case
+name: Display case
+formula_version: "1.0"
+size: "width * height / 1000000"
+synonyms: [display, display case, display cases, display cabinet, showcase, glass cabinet, vitrine, vitrinen, glass display]
+manual_confirmation: "Glass sizes, edge work and lead time must be confirmed with the glazier before the price is final."
+required:
+  width: {unit: mm, min: 400, max: 2500}
+  height: {unit: mm, min: 400, max: 2200}
+  depth: {unit: mm, min: 250, max: 800}
+  body_material: {choices: [oak_veneer, mdf_lacquer, melamine_white]}
+material_slots:
+  body:
+    key: [body_material]
+    map: {oak_veneer: SH-VEN-OAK-19, mdf_lacquer: SH-MDF-LAQ-19, melamine_white: SH-CHIP-MEL-19}
+bom:
+  - {id: base, label: Base and top carcass, slot: body, qty: "2 * width * depth / 1000000 + 2 * width * 300 / 1000000", unit: m2}
+  - {id: glass, label: "Toughened glass 6 mm (front, sides, top)", material: GL-ESG-6, qty: "(width * height + 2 * depth * height + width * depth) / 1000000", unit: m2}
+  - {id: glass_hinge, label: "Glass door hinges (pair)", material: HW-GLASS-HINGE, qty: "1", unit: pc}
+  - {id: lock, label: Glass door lock, material: HW-LOCK-GLASS, qty: "1", unit: pc}
+  - {id: led, label: LED strip, material: EL-LED-STRIP, qty: "width / 1000", unit: m}
+  - {id: psu, label: LED power supply, material: EL-PSU-60, qty: "1", unit: pc}
+labour:
+  - {id: carcass, label: Build base and top, role: LR-JOURNEYMAN, phase: workshop, minutes: "180"}
+  - {id: glass_fit, label: Fit glass and hardware, role: LR-JOURNEYMAN, phase: installation, minutes: "120"}
+  - {id: drawings, label: Workshop drawing and glass order, role: LR-MASTER, phase: drawings, minutes: "90"}

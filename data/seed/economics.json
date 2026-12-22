@@ -1,0 +1,39 @@
+{
+  "_note": "Inputs for the Impact page. [A] = working assumption, [P] = proof from literature or measurement. Calibrated so the three scenarios of the interim presentation (8 Dec 2026) reconcile.",
+  "inputs": {
+    "major_project_value": {"value": "300000", "tag": "A", "source": "Interim deck: one major fit-out of about 300,000 EUR per year"},
+    "small_job_value": {"value": "20000", "tag": "A", "source": "Assumption: average small or medium job"},
+    "small_quotes_per_year": {"value": "40", "tag": "A", "source": "Assumption: quotes the founders can prepare by hand"},
+    "win_rate": {"value": "0.25", "tag": "A", "source": "Assumption, to be validated in founder interview"},
+    "gross_margin": {"value": "0.25", "tag": "A", "source": "Interim deck: about 25 percent gross margin"},
+    "leak_points": {"value": "0.175", "tag": "A", "source": "Interim deck: 15 to 20 points leak, midpoint"},
+    "fixed_overhead": {"value": "22500", "tag": "A", "source": "Calibrated: makes baseline net margin 3 percent (deck). Founder pay is in cost of sales."},
+    "subscription_per_year": {"value": "2400", "tag": "A", "source": "Assumption: 200 EUR per month"},
+    "project_lead_cost": {"value": "75000", "tag": "A", "source": "Assumption: fully loaded cost of a project lead hire"},
+    "hours_per_manual_quote": {"value": "6", "tag": "A", "source": "Assumption, replaced by benchmark tab measurements"},
+    "founder_hour_value": {"value": "78", "tag": "A", "source": "Master carpenter rate from labour_rates.csv"}
+  },
+  "scenarios": {
+    "baseline": {"label": "Baseline", "streams": 1, "small_quotes_per_year": "40", "win_rate_uplift": "0", "residual_leak": "0.175", "gross_margin": "0.25", "subscription": false, "project_lead": false},
+    "s1": {"label": "Scenario 1: quoting and rule discipline", "streams": 1, "small_quotes_per_year": "88", "win_rate_uplift": "0.25", "residual_leak": "0.06", "gross_margin": "0.25", "subscription": true, "project_lead": false},
+    "s2": {"label": "Scenario 2: three parallel streams", "streams": 3, "small_quotes_per_year": "176", "win_rate_uplift": "0.25", "residual_leak": "0.06", "gross_margin": "0.26", "subscription": true, "project_lead": true}
+  },
+  "deck_targets": {
+    "baseline": {"revenue": "500000", "net_margin": "0.03", "profit": "15000"},
+    "s1": {"revenue": "850000", "net_margin": "0.16", "profit": "136000"},
+    "s2": {"revenue": "2000000", "net_margin": "0.15", "profit": "300000"}
+  },
+  "monte_carlo": {
+    "scenario": "s1",
+    "runs": 10000,
+    "seed": 42,
+    "triangular": {
+      "gross_margin": ["0.22", "0.25", "0.27"],
+      "residual_leak": ["0.04", "0.06", "0.10"],
+      "win_rate": ["0.25", "0.3125", "0.34"],
+      "small_quotes_per_year": ["60", "88", "100"],
+      "small_job_value": ["16000", "20000", "24000"],
+      "fixed_overhead": ["18000", "22500", "30000"]
+    }
+  }
+}

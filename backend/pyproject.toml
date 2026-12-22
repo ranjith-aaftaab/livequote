@@ -1,0 +1,35 @@
+[project]
+name = "livequote-backend"
+version = "1.0.0"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "S", "C4", "SIM", "RET", "ARG", "PTH", "ERA", "PL", "RUF", "T20", "FIX"]
+ignore = ["PLR2004", "PLR0913", "PLR0917", "PLC0415"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S106", "PLR2004", "ARG"]
+# Command-line entry points report to stdout by design.
+"app/eval/runner.py" = ["T201"]
+"app/pricing/backtest.py" = ["T201"]
+"app/pricing/verify_prices.py" = ["T201"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "reportlab.*", "pandas.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::pytest.PytestRemovedIn10Warning"]
+
+[tool.coverage.run]
+omit = ["app/api/main.py", "app/stt/*"]

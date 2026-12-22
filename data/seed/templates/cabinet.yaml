@@ -1,0 +1,35 @@
+template_id: cabinet
+name: Cabinet / carcass
+formula_version: "1.0"
+size: "width * height / 1000000"
+synonyms: [cabinet, cabinets, cupboard, carcass, base unit, wall unit, sideboard, storage unit, drawer unit, schrank, unterschrank]
+required:
+  width: {unit: mm, min: 300, max: 2400}
+  height: {unit: mm, min: 300, max: 2600}
+  depth: {unit: mm, min: 250, max: 800}
+  doors: {unit: pc, min: 0, max: 6}
+  material: {choices: [melamine_white, melamine_oak, mdf_lacquer, oak_veneer]}
+optional:
+  drawers: {unit: pc, min: 0, max: 8, default: 0}
+material_slots:
+  body:
+    key: [material]
+    map: {melamine_white: SH-CHIP-MEL-19, melamine_oak: SH-CHIP-MELD-19, mdf_lacquer: SH-MDF-LAQ-19, oak_veneer: SH-VEN-OAK-19}
+bom:
+  - {id: carcass, label: Carcass panels, slot: body, qty: "(2 * height * depth + 2 * width * depth) / 1000000", unit: m2, module: carcass_box}
+  - {id: fronts, label: Doors and drawer fronts, slot: body, qty: "width * height / 1000000", unit: m2, when_positive: doors}
+  - {id: drawer_boxes, label: Drawer boxes, material: SH-CHIP-MEL-16, qty: "drawers * (2 * depth + 2 * width) * 150 / 1000000", unit: m2}
+  - {id: back, label: HDF back panel, material: SH-HDF-3, qty: "width * height / 1000000", unit: m2}
+  - {id: edge, label: ABS edge band, material: ED-ABS-23-WHT, qty: "(4 * height + 4 * width) / 1000 + 2 * (width + height) / 1000", unit: m}
+  - {id: hinges, label: Cup hinges, material: HW-HINGE-110, qty: "doors * (2 + max(0, ceil((height - 900) / 700)))", unit: pc}
+  - {id: runners, label: "Drawer runners (pair)", material: HW-RUNNER-500, qty: "drawers", unit: pc}
+  - {id: handles, label: Bar handles, material: HW-HANDLE-BAR-160, qty: "doors + drawers", unit: pc}
+  - {id: feet, label: Plinth legs, material: HW-FOOT-PLINTH, qty: "4", unit: pc}
+  - {id: screws, label: Chipboard screws 4x30, material: FA-CHIP-4x30, qty: "24 + 8 * drawers", unit: pc}
+labour:
+  - {id: cut, label: Cut and edge panels, role: LR-JOURNEYMAN, phase: workshop, minutes: "60 + 15 * doors + 25 * drawers"}
+  - {id: machine, label: Machine time, role: LR-MACHINE, phase: workshop, minutes: "30 + 5 * doors + 10 * drawers"}
+  - {id: assemble, label: Assemble and fit hardware, role: LR-JOURNEYMAN, phase: workshop, minutes: "60 + 15 * doors + 30 * drawers", module: carcass_box}
+  - {id: install, label: Install on site, role: LR-FITTER, phase: installation, minutes: "45"}
+modules:
+  carcass_box: {label: Standard carcass box, reusable: true}

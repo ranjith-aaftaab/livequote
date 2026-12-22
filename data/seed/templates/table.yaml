@@ -1,0 +1,60 @@
+template_id: table
+name: Table
+formula_version: "1.0"
+size: "length * width / 1000000"
+synonyms: [table, tables, desk, desks, dining table, work table, meeting table, bar table, tisch, esstisch, schreibtisch]
+required:
+  length: {unit: mm, min: 400, max: 4000}
+  width: {unit: mm, min: 300, max: 2000}
+  height: {unit: mm, min: 300, max: 1200}
+  top_material: {choices: [oak, beech, ash, birch_plywood, melamine_white]}
+  top_thickness: {unit: mm, choices: [19, 27, 40]}
+  base_type: {choices: [timber, steel]}
+  finish: {choices: [hard_wax_oil, lacquer, none]}
+optional:
+  edge: {choices: [none, abs_white, solid_oak], default: none}
+material_slots:
+  top:
+    key: [top_material, top_thickness]
+    map:
+      oak|19: SW-OAK-GP-19
+      oak|27: SW-OAK-GP-27
+      oak|40: SW-OAK-GP-40
+      beech|19: SW-BEECH-GP-19
+      beech|27: SW-BEECH-GP-27
+      beech|40: SW-BEECH-GP-40
+      ash|27: SW-ASH-GP-27
+      birch_plywood|19: SH-BIRCH-18
+      melamine_white|19: SH-CHIP-MEL-19
+  legs:
+    key: [top_material]
+    map: {oak: SW-OAK-SQ-60, beech: SW-BEECH-SQ-50, ash: SW-OAK-SQ-60, birch_plywood: SW-BEECH-SQ-50, melamine_white: SW-BEECH-SQ-50}
+  rails:
+    key: [top_material]
+    map: {oak: SW-OAK-RAIL-22x90, beech: SW-BEECH-RAIL-22x90, ash: SW-OAK-RAIL-22x90, birch_plywood: SW-BEECH-RAIL-22x90, melamine_white: SW-BEECH-RAIL-22x90}
+  edge:
+    key: [edge]
+    map: {abs_white: ED-ABS-43-WHT, solid_oak: ED-SOLID-OAK-5x25}
+bom:
+  - {id: top, label: Table top, slot: top, qty: "length * width / 1000000", unit: m2}
+  - {id: edge, label: Edge band, slot: edge, qty: "2 * (length + width) / 1000", unit: m, unless: {edge: none}}
+  - {id: legs, label: Timber legs, slot: legs, qty: "4 * (height - top_thickness) / 1000", unit: m, when: {base_type: timber}}
+  - {id: rails, label: Timber rails, slot: rails, qty: "2 * (length - 200) / 1000 + 2 * (width - 200) / 1000", unit: m, when: {base_type: timber}}
+  - {id: brackets, label: Angle brackets, material: FA-BRACKET-40, qty: "4", unit: pc, when: {base_type: timber}}
+  - {id: screws_timber, label: Wood screws 4x40, material: FA-SCREW-4x40, qty: "16", unit: pc, when: {base_type: timber}}
+  - {id: glue, label: Wood glue D3, material: FA-GLUE-D3, qty: "1", unit: pc, when: {base_type: timber}}
+  - {id: frame, label: "Steel frame 40x40 tube (legs and rails)", material: ME-STL-SQ-40x40x2, qty: "4 * (height - top_thickness) / 1000 + 2 * (length - 100) / 1000 + 2 * (width - 100) / 1000", unit: m, when: {base_type: steel}, module: steel_frame}
+  - {id: powder, label: Powder coating steel frame, material: ME-POWDERCOAT, qty: "(4 * (height - top_thickness) / 1000 + 2 * (length - 100) / 1000 + 2 * (width - 100) / 1000) * 0.16", unit: m2, when: {base_type: steel}}
+  - {id: screws_steel, label: "Wood screws 4x40 (frame to top)", material: FA-SCREW-4x40, qty: "8", unit: pc, when: {base_type: steel}}
+  - {id: feet, label: Levelling feet, material: HW-FOOT-LEVEL, qty: "4", unit: pc, when: {base_type: steel}}
+  - {id: oil, label: "Hard-wax oil (2 coats)", material: FI-HARDWAX-OIL, qty: "(2 * length * width / 1000000 + 2 * (length + width) * top_thickness / 1000000) * 0.05 * 2", unit: l, when: {finish: hard_wax_oil}}
+  - {id: lacquer, label: "PU lacquer (2 coats)", material: FI-LACQUER-PU, qty: "(2 * length * width / 1000000 + 2 * (length + width) * top_thickness / 1000000) * 0.12 * 2", unit: l, when: {finish: lacquer}}
+labour:
+  - {id: cut_top, label: "Cut, plane and sand top", role: LR-JOURNEYMAN, phase: workshop, minutes: "45 + 30 * length * width / 1000000"}
+  - {id: machine, label: Machine time, role: LR-MACHINE, phase: workshop, minutes: "30"}
+  - {id: base_timber, label: Build timber base, role: LR-JOURNEYMAN, phase: workshop, minutes: "150", when: {base_type: timber}}
+  - {id: base_steel, label: Fabricate steel frame, role: LR-JOURNEYMAN, phase: workshop, minutes: "120", when: {base_type: steel}, module: steel_frame}
+  - {id: finish, label: Apply finish, role: LR-JOURNEYMAN, phase: finishing, minutes: "20 * (2 * length * width / 1000000)", unless: {finish: none}}
+  - {id: assemble, label: Assemble and level on site, role: LR-FITTER, phase: installation, minutes: "30"}
+modules:
+  steel_frame: {label: Standard welded steel frame, reusable: true}

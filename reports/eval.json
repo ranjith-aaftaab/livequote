@@ -1,0 +1,31 @@
+{
+  "extractor": "rules (deterministic)",
+  "golden_items": 40,
+  "enquiries": {
+    "items": 20,
+    "template_accuracy": 1.0,
+    "routing_accuracy": 1.0,
+    "param_precision": 1.0,
+    "param_recall": 1.0,
+    "false_green": 0,
+    "false_green_rate": 0.0,
+    "green_with_wrong_params": 0,
+    "confusion": {
+      "GREEN->GREEN": 12,
+      "YELLOW->YELLOW": 8
+    },
+    "failures": []
+  },
+  "changes": {
+    "notes": 10,
+    "lane_accuracy": 1.0,
+    "failures": []
+  },
+  "evidence": {
+    "passages": 10,
+    "check_accuracy": 1.0,
+    "fabricated_accepted": 0,
+    "valid_quote_rate": 0.4
+  },
+  "llm": "not evaluated: no ANTHROPIC_API_KEY in this environment"
+}

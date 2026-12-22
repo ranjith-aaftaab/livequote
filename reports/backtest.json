@@ -1,0 +1,166 @@
+{
+  "data": "fictional seed data",
+  "source_file": "past_quotes.csv",
+  "jobs": 15,
+  "mape_price": "0.0551",
+  "mape_hours": "0.1466",
+  "hours_bias_by_category": {
+    "none": "-0.0377",
+    "revisions": "-0.2165",
+    "setup": "-0.1317",
+    "site_conditions": "-0.1209"
+  },
+  "green_share": "1.0000",
+  "rows": [
+    {
+      "quote_id": "PQ-01",
+      "category": "revisions",
+      "predicted_net": "10932.57",
+      "quoted_net": "10944",
+      "predicted_hours": "88.90",
+      "actual_hours": "116.1",
+      "price_ape": "0.0010",
+      "hours_ape": "0.2343"
+    },
+    {
+      "quote_id": "PQ-02",
+      "category": "setup",
+      "predicted_net": "8259.31",
+      "quoted_net": "7466",
+      "predicted_hours": "76.00",
+      "actual_hours": "87.4",
+      "price_ape": "0.1063",
+      "hours_ape": "0.1304"
+    },
+    {
+      "quote_id": "PQ-03",
+      "category": "setup",
+      "predicted_net": "6560.49",
+      "quoted_net": "5773",
+      "predicted_hours": "66.00",
+      "actual_hours": "75.3",
+      "price_ape": "0.1364",
+      "hours_ape": "0.1235"
+    },
+    {
+      "quote_id": "PQ-04",
+      "category": "setup",
+      "predicted_net": "7099.24",
+      "quoted_net": "6404",
+      "predicted_hours": "80.32",
+      "actual_hours": "90.5",
+      "price_ape": "0.1086",
+      "hours_ape": "0.1125"
+    },
+    {
+      "quote_id": "PQ-05",
+      "category": "setup",
+      "predicted_net": "21542.14",
+      "quoted_net": "21844",
+      "predicted_hours": "162.70",
+      "actual_hours": "190.9",
+      "price_ape": "0.0138",
+      "hours_ape": "0.1477"
+    },
+    {
+      "quote_id": "PQ-06",
+      "category": "setup",
+      "predicted_net": "10296.90",
+      "quoted_net": "10719",
+      "predicted_hours": "83.96",
+      "actual_hours": "93.0",
+      "price_ape": "0.0394",
+      "hours_ape": "0.0972"
+    },
+    {
+      "quote_id": "PQ-07",
+      "category": "none",
+      "predicted_net": "10357.58",
+      "quoted_net": "10606",
+      "predicted_hours": "64.76",
+      "actual_hours": "67.3",
+      "price_ape": "0.0234",
+      "hours_ape": "0.0377"
+    },
+    {
+      "quote_id": "PQ-08",
+      "category": "site_conditions",
+      "predicted_net": "21041.51",
+      "quoted_net": "20852",
+      "predicted_hours": "152.00",
+      "actual_hours": "173.8",
+      "price_ape": "0.0091",
+      "hours_ape": "0.1254"
+    },
+    {
+      "quote_id": "PQ-09",
+      "category": "revisions",
+      "predicted_net": "11064.31",
+      "quoted_net": "10234",
+      "predicted_hours": "108.48",
+      "actual_hours": "136.4",
+      "price_ape": "0.0811",
+      "hours_ape": "0.2047"
+    },
+    {
+      "quote_id": "PQ-10",
+      "category": "revisions",
+      "predicted_net": "7382.78",
+      "quoted_net": "6955",
+      "predicted_hours": "76.90",
+      "actual_hours": "97.8",
+      "price_ape": "0.0615",
+      "hours_ape": "0.2137"
+    },
+    {
+      "quote_id": "PQ-11",
+      "category": "setup",
+      "predicted_net": "7039.29",
+      "quoted_net": "7412",
+      "predicted_hours": "77.80",
+      "actual_hours": "90.1",
+      "price_ape": "0.0503",
+      "hours_ape": "0.1365"
+    },
+    {
+      "quote_id": "PQ-12",
+      "category": "setup",
+      "predicted_net": "60450.86",
+      "quoted_net": "64320",
+      "predicted_hours": "427.88",
+      "actual_hours": "507.3",
+      "price_ape": "0.0602",
+      "hours_ape": "0.1566"
+    },
+    {
+      "quote_id": "PQ-13",
+      "category": "setup",
+      "predicted_net": "11863.50",
+      "quoted_net": "11733",
+      "predicted_hours": "94.32",
+      "actual_hours": "110.9",
+      "price_ape": "0.0111",
+      "hours_ape": "0.1495"
+    },
+    {
+      "quote_id": "PQ-14",
+      "category": "site_conditions",
+      "predicted_net": "18651.72",
+      "quoted_net": "19267",
+      "predicted_hours": "158.96",
+      "actual_hours": "179.9",
+      "price_ape": "0.0319",
+      "hours_ape": "0.1164"
+    },
+    {
+      "quote_id": "PQ-15",
+      "category": "revisions",
+      "predicted_net": "17405.71",
+      "quoted_net": "15926",
+      "predicted_hours": "127.30",
+      "actual_hours": "161.8",
+      "price_ape": "0.0929",
+      "hours_ape": "0.2132"
+    }
+  ]
+}

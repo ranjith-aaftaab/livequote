@@ -1,0 +1,24 @@
+template_id: platform
+name: Platform
+formula_version: "1.0"
+size: "length * width / 1000000"
+synonyms: [platform, platforms, podium, stage, display platform, raised floor, podest, bühne]
+required:
+  length: {unit: mm, min: 500, max: 8000}
+  width: {unit: mm, min: 500, max: 6000}
+  height: {unit: mm, min: 50, max: 600}
+  surface: {choices: [oak_veneer, birch_plywood, linoleum, melamine_oak]}
+material_slots:
+  surface:
+    key: [surface]
+    map: {oak_veneer: SH-VEN-OAK-19, birch_plywood: SH-BIRCH-21, linoleum: OT-LINOLEUM-25, melamine_oak: SH-CHIP-MELD-19}
+bom:
+  - {id: deck, label: Structural deck OSB 22, material: SH-OSB-22, qty: "length * width / 1000000", unit: m2}
+  - {id: surface, label: Surface layer, slot: surface, qty: "length * width / 1000000", unit: m2}
+  - {id: joists, label: KVH joists 80x80, material: SW-SPRUCE-KVH-80x80, qty: "(width / 400 + 1) * length / 1000 + 2 * width / 1000", unit: m}
+  - {id: skirting, label: Oak edge trim, material: SW-OAK-RAIL-22x90, qty: "2 * (length + width) / 1000", unit: m}
+  - {id: screws, label: Wood screws 5x60, material: FA-SCREW-5x60, qty: "30 * length * width / 1000000", unit: pc}
+  - {id: glue, label: Wood glue D3, material: FA-GLUE-D3, qty: "1", unit: pc}
+labour:
+  - {id: frame, label: Build substructure, role: LR-JOURNEYMAN, phase: workshop, minutes: "60 + 30 * length * width / 1000000"}
+  - {id: install, label: Install deck and surface, role: LR-FITTER, phase: installation, minutes: "60 + 40 * length * width / 1000000"}

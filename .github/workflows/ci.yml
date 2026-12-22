@@ -1,0 +1,33 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r backend/requirements.txt -r backend/requirements-dev.txt
+      - run: make lint
+      - run: make types
+      - run: make test
+      - run: make eval
+      - run: make backtest
+      - run: cd backend && python -m vulture app --min-confidence 80
+      - run: pip-audit -r backend/requirements.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports
+          path: reports/
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: cd frontend && npm ci
+      - run: make frontend-check
+      - run: cd frontend && npm audit --omit=dev --audit-level=high

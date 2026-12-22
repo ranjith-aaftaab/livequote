@@ -1,0 +1,15 @@
+{
+  "_note": "Fictional active projects for the capacity planner. Hours are aggressive estimates per phase.",
+  "projects": [
+    {"id": "P-BAKERY", "name": "Bäckerei Hof, Fürth (fictional)", "start_week": 0,
+     "phases": [{"phase": "drawings", "resource": "founders", "safe_hours": 24},
+                {"phase": "workshop", "resource": "workshop", "safe_hours": 220},
+                {"phase": "installation", "resource": "fitters", "safe_hours": 140}],
+     "progress": {"chain_complete": "0.55", "buffer_used_hours": "30"}},
+    {"id": "P-OPTIK", "name": "Optik Sommer, Erlangen (fictional)", "start_week": 2,
+     "phases": [{"phase": "drawings", "resource": "founders", "safe_hours": 30},
+                {"phase": "workshop", "resource": "workshop", "safe_hours": 300},
+                {"phase": "installation", "resource": "fitters", "safe_hours": 180}],
+     "progress": {"chain_complete": "0.20", "buffer_used_hours": "42"}}
+  ]
+}

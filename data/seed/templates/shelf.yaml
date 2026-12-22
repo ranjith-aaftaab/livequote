@@ -1,0 +1,30 @@
+template_id: shelf
+name: Shelf / wall shelf
+formula_version: "1.0"
+size: "width * height / 1000000"
+synonyms: [shelf, shelves, wall shelf, shelving, shelving unit, bookcase, rack, display shelf, regal, wandregal]
+required:
+  width: {unit: mm, min: 300, max: 2500}
+  height: {unit: mm, min: 200, max: 2800}
+  depth: {unit: mm, min: 150, max: 700}
+  shelves: {unit: pc, min: 1, max: 12}
+  material: {choices: [melamine_white, melamine_oak, birch_plywood, oak_veneer, mdf_lacquer]}
+optional:
+  back_panel: {choices: ["yes", "no"], default: "yes"}
+material_slots:
+  body:
+    key: [material]
+    map: {melamine_white: SH-CHIP-MEL-19, melamine_oak: SH-CHIP-MELD-19, birch_plywood: SH-BIRCH-18, oak_veneer: SH-VEN-OAK-19, mdf_lacquer: SH-MDF-LAQ-19}
+bom:
+  - {id: sides, label: Side panels, slot: body, qty: "2 * height * depth / 1000000", unit: m2}
+  - {id: boards, label: Shelf boards incl. top and bottom, slot: body, qty: "(shelves + 2) * width * depth / 1000000", unit: m2}
+  - {id: back, label: HDF back panel, material: SH-HDF-3, qty: "width * height / 1000000", unit: m2, when: {back_panel: "yes"}}
+  - {id: edge, label: ABS edge band, material: ED-ABS-23-WHT, qty: "(2 * height + (shelves + 2) * width) / 1000", unit: m}
+  - {id: pins, label: Shelf support pins, material: HW-SHELF-PIN-5, qty: "4 * shelves", unit: pc}
+  - {id: screws, label: Chipboard screws 4x50, material: FA-CHIP-4x50, qty: "16", unit: pc}
+  - {id: anchors, label: Wall anchors, material: FA-ANCHOR-8, qty: "4", unit: pc}
+labour:
+  - {id: cut, label: Cut and edge panels, role: LR-JOURNEYMAN, phase: workshop, minutes: "40 + 10 * (shelves + 2)"}
+  - {id: machine, label: Machine time, role: LR-MACHINE, phase: workshop, minutes: "20 + 5 * shelves"}
+  - {id: assemble, label: Assemble, role: LR-JOURNEYMAN, phase: workshop, minutes: "45"}
+  - {id: install, label: Mount on site, role: LR-FITTER, phase: installation, minutes: "45"}

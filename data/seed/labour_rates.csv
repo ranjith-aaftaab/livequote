@@ -1,0 +1,8 @@
+rate_id,role,rate_per_hour_net,note
+LR-MASTER,master_carpenter,78.00,"internal cost rate, editable"
+LR-JOURNEYMAN,journeyman_carpenter,58.00,"internal cost rate, editable"
+LR-FITTER,fitter,52.00,"internal cost rate, editable"
+LR-HELPER,helper,42.00,"internal cost rate, editable"
+LR-PAINTER,painter,55.00,"internal cost rate, editable"
+LR-ELEC,electrical_subcontractor,75.00,"subcontractor rate, editable"
+LR-MACHINE,workshop_machine,35.00,"machine hour, editable"

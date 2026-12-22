@@ -1,0 +1,12 @@
+.env
+*.db
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+node_modules/
+.next/
+frontend/src/lib/api-types.ts.bak
+.hypothesis/
+*.tsbuildinfo

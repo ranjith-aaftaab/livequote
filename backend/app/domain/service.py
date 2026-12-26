@@ -17,6 +17,7 @@ from app.db.models import (
     PriceOverride,
     Quote,
     QuoteVersion,
+    display_name,
     record_event,
 )
 from app.domain import rule_extract
@@ -77,7 +78,7 @@ def now() -> datetime:
 
 
 def token() -> str:
-    return secrets.token_urlsafe(12)
+    return secrets.token_urlsafe(16)
 
 
 def _guard(session: Session, entity_id: str, kind: str, payload: dict[str, Any]) -> None:
@@ -460,7 +461,7 @@ def position_title(item: dict[str, Any] | None, ref: str) -> str:
     tid = item.get("template_id")
     name = templates()[tid].name if tid in templates() else "Custom item"
     qty = int(item.get("quantity", 1))
-    return f"{qty} × {name}" if qty > 1 else name
+    return f"{qty} × {name}" if qty > 1 else name  # noqa: RUF001 - typographic times sign
 
 
 def draft_of(quote: Quote) -> QuoteDraft:
@@ -799,7 +800,7 @@ def quote_view(session: Session, quote: Quote) -> dict[str, Any]:
             {
                 "version": v.version,
                 "net": v.net,
-                "frozen_by": v.frozen_by,
+                "frozen_by": display_name(session, v.frozen_by),
                 "note": v.note,
                 "at": v.at.isoformat(),
             }
@@ -811,14 +812,21 @@ def quote_view(session: Session, quote: Quote) -> dict[str, Any]:
                 "field": o.field,
                 "original": o.original,
                 "new": o.new,
-                "user": o.user,
+                "user": display_name(session, o.user),
                 "reason": o.reason,
                 "at": o.at.isoformat(),
             }
             for o in overrides
         ],
         "events": [
-            {"kind": ev.kind, "user": ev.user, "payload": ev.payload, "at": ev.at.isoformat()}
+            {
+                "kind": ev.kind,
+                "user": ev.user,
+                "user_id": ev.user_id,
+                "role": ev.role,
+                "payload": ev.payload,
+                "at": ev.at.isoformat(),
+            }
             for ev in events
         ],
         "followups": followups,
@@ -939,7 +947,7 @@ def public_quote(session: Session, tok: str, record_view: bool = True) -> dict[s
         "positions": [
             {
                 "ref": ref,
-                "title": names.get(ref, "Additional position"),
+                "title": position_title(names.get(ref), ref),
                 "total": str(sum((D(x["total"]) for x in ls), D(0))),
                 "lines": ls,
             }

@@ -15,6 +15,7 @@ from app.db.models import (
     Quote,
     SettingsHistory,
     SettingsRow,
+    display_name,
 )
 from app.domain.quoting import GuardError
 from app.domain.serial import line_from_dict
@@ -58,7 +59,13 @@ def material_history(session: Session, material_id: str) -> list[dict[str, Any]]
         .order_by(MaterialPriceChange.id)
     )
     return [
-        {"old": r.old, "new": r.new, "source": r.source, "user": r.user, "at": r.at.isoformat()}
+        {
+            "old": r.old,
+            "new": r.new,
+            "source": r.source,
+            "user": display_name(session, r.user),
+            "at": r.at.isoformat(),
+        }
         for r in rows
     ]
 

@@ -6,14 +6,16 @@ from collections.abc import Iterator
 
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["DEMO_MODE"] = "true"
+os.environ["APP_ENV"] = "demo"
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.api.main import app
 from app.paths import SEED_DIR
+from tests.conftest import login_as
 
-client = TestClient(app)
+client = login_as(TestClient(app), "owner")
 LINDNER = (SEED_DIR / "transcripts" / "cafe_lindner.vtt").read_text(encoding="utf-8")
 
 
@@ -30,7 +32,8 @@ def fresh() -> Iterator[None]:
 
 
 def test_health_and_home() -> None:
-    assert client.get("/health").json()["demo_mode"] is True
+    assert client.get("/health").json() == {"ok": True}
+    assert client.get("/admin/health").json()["demo_mode"] is True
     home = client.get("/home").json()
     assert set(home["pipeline"]) >= {"new", "quote_sent", "in_progress"}
     assert home["kpis"]["seconds_to_rough"] is None  # nothing measured yet after reset
@@ -168,6 +171,14 @@ def test_full_demo_path() -> None:  # noqa: PLR0915 - one story, kept in order o
     # FREEZE, send, customer accepts
     q = client.post(f"/quotes/{qid}/approve").json()
     assert q["versions"][0]["version"] == 1 and q["status"] == "approved"
+    # v3 (A1): the approval names a real, signed-in person with a role
+    assert q["versions"][0]["frozen_by"] == "Demo Owner"
+    approval = next(ev for ev in q["events"] if ev["kind"] == "owner_approved")
+    assert (approval["user"], approval["user_id"], approval["role"]) == (
+        "Demo Owner",
+        "U-0001",
+        "owner",
+    )
     assert (
         client.patch(
             f"/quotes/{qid}",
@@ -178,6 +189,9 @@ def test_full_demo_path() -> None:  # noqa: PLR0915 - one story, kept in order o
     q = client.post(f"/quotes/{qid}/send").json()
     tok = q["public_token"]
     public = client.get(f"/public/quote/{tok}").json()
+    # regression (v3 audit): position titles are customer-facing strings, never raw item dicts
+    assert all(isinstance(p["title"], str) for p in public["positions"])
+    assert not any("item_ref" in p["title"] for p in public["positions"])
     assert public["net"] == q["totals"]["net"]
     assert client.get(f"/quotes/{qid}/pdf").content[:4] == b"%PDF"
     assert (

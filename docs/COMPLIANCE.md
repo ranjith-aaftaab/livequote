@@ -18,6 +18,6 @@
 | No TODO or FIXME | pre-commit hook | none found |
 | Pre-commit: ruff, mypy, gitleaks, whitespace, large files | `.pre-commit-config.yaml` | configured, not run here |
 | Secrets | `.env.example` names only, gitleaks | configured |
-| Pinned dependencies, pip-audit, npm audit | requirements*.txt, package-lock.json, CI | in CI, not run here |
+| Pinned dependencies, pip-audit, npm audit | requirements*.txt, package-lock.json, CI | in CI, not run here (advisory endpoints blocked in the build environment) |
 | CI on every push, reports uploaded | `.github/workflows/ci.yml` | not run: repository not pushed yet |
 | LICENSE, CODEOWNERS, README, conventional commits | repository root, git log | present |

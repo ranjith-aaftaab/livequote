@@ -1,7 +1,7 @@
 """FastAPI application. Thin: validates input, calls services, maps guard errors to 422."""
 
 import json
-import os
+import logging
 from collections.abc import Callable, Iterator
 from datetime import timedelta
 from decimal import Decimal, InvalidOperation
@@ -14,6 +14,19 @@ from pydantic import BaseModel, Field
 from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
+from app.api import admin_routes, auth_routes
+from app.api.deps import DB, get_engine
+from app.auth.deps import (
+    Manager,
+    Owner,
+    Supervisor,
+    require_manager,
+    require_owner,
+    require_supervisor,
+    require_viewer,
+)
+from app.auth.service import ensure_demo_users, ensure_setup_token
+from app.config import get_settings
 from app.db.models import (
     ChangeRow,
     Enquiry,
@@ -21,7 +34,6 @@ from app.db.models import (
     MaterialRow,
     ProjectRow,
     Quote,
-    make_engine,
     session_scope,
 )
 from app.domain import admin, insights, projects, service
@@ -30,42 +42,61 @@ from app.domain.quoting import GuardError
 from app.domain.serial import item_to_dict, line_from_dict, line_to_dict
 from app.domain.state import build_ctx, materials_csv, settings, templates, today
 from app.llm.client import LLMError
-from app.paths import REPO_ROOT, demo_mode
+from app.ops.logging import configure_logging, configure_sentry
 from app.pdf.documents import invoice_pdf, quote_pdf, requirements_pdf
 from app.pricing.engine import ItemRequest, classify
 from app.pricing.money import D
 from app.pricing.quote import totals
-from app.stt.whisper import STTError, recorded_notes, transcribe
+from app.security.http import SecurityMiddleware
+from app.security.links import check_public
+from app.security.uploads import UploadRejectedError, check_upload
+from app.stt.whisper import STTError, transcribe
 
 T = TypeVar("T")
-USER = "owner"
-DEFAULT_DB = f"sqlite:///{REPO_ROOT / 'backend' / 'livequote.db'}"
+SETTINGS = get_settings()  # raises ConfigError with every problem listed (section 3.5)
+configure_logging(SETTINGS.log_level)
+configure_sentry(SETTINGS.sentry_dsn, SETTINGS.app_env)
+log = logging.getLogger("livequote")
 
 
-def _engine() -> Engine:
-    engine = make_engine(os.environ.get("DATABASE_URL", DEFAULT_DB))
+def _startup_data() -> Engine:
+    engine = get_engine()
     with session_scope(engine) as s:
-        empty = (s.scalar(select(func.count()).select_from(MaterialRow)) or 0) == 0
-    if empty:
-        reset_demo(engine)
+        if SETTINGS.is_demo:
+            empty = (s.scalar(select(func.count()).select_from(MaterialRow)) or 0) == 0
+            if empty:
+                reset_demo(engine)
+            if SETTINGS.demo_password:
+                ensure_demo_users(s, SETTINGS.demo_password)
+        ensure_setup_token(s)
     return engine
 
 
-ENGINE = _engine()
+ENGINE = _startup_data()
+DOCS = not SETTINGS.is_production
 app = FastAPI(
     title="LiveQuote API",
-    version="1.0.0",
+    version="3.0.0-dev",
     description="Quoting, change control and capacity planning for ShopfitCo.",
+    docs_url="/docs" if DOCS else None,
+    redoc_url=None,
+    openapi_url="/openapi.json" if DOCS else None,
 )
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
-
-
-def db() -> Iterator[Session]:
-    with session_scope(ENGINE) as session:
-        yield session
-
-
-DB = Annotated[Session, Depends(db)]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=SETTINGS.cors_origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Content-Type", "X-CSRF-Token", "X-Request-Id"],
+)
+app.add_middleware(
+    SecurityMiddleware,
+    max_json=SETTINGS.max_json_bytes,
+    max_upload=SETTINGS.max_upload_bytes,
+    hsts=SETTINGS.is_production,
+)
+app.include_router(auth_routes.router)
+app.include_router(admin_routes.router)
 
 
 @app.exception_handler(GuardError)
@@ -100,6 +131,21 @@ def _get(session: Session, model: type[T], key: str, label: str) -> T:
     return obj
 
 
+@app.exception_handler(UploadRejectedError)
+async def upload_rejected(_r: Request, exc: UploadRejectedError) -> JSONResponse:
+    return JSONResponse(status_code=415, content={"detail": str(exc)})
+
+
+@app.exception_handler(Exception)
+async def unexpected(request: Request, exc: Exception) -> JSONResponse:
+    rid = getattr(request.state, "request_id", "")
+    log.exception("unhandled error", extra={"request_id": rid}, exc_info=exc)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Something went wrong on our side. Reference: " + rid},
+    )
+
+
 def _sse(work: Callable[[Session], Iterator[dict[str, Any]]]) -> StreamingResponse:
     def stream() -> Iterator[str]:
         try:
@@ -117,17 +163,15 @@ def _sse(work: Callable[[Session], Iterator[dict[str, Any]]]) -> StreamingRespon
 
 
 @app.get("/health")
-def health() -> dict[str, Any]:
-    return {
-        "ok": True,
-        "demo_mode": demo_mode(),
-        "recorded_notes": recorded_notes(),
-        "llm": "live" if os.environ.get("ANTHROPIC_API_KEY") else "rules",
-    }
+def health() -> dict[str, bool]:
+    """Public liveness only. Details are at /admin/health for owners (section 3.4)."""
+    return {"ok": True}
 
 
-@app.post("/demo/reset")
+@app.post("/demo/reset", dependencies=[Depends(require_owner)])
 def demo_reset() -> dict[str, bool]:
+    if not SETTINGS.is_demo:
+        raise HTTPException(404, "Not Found")
     reset_demo(ENGINE)
     return {"ok": True}
 
@@ -154,7 +198,7 @@ class Decision(BaseModel):
     decision: str
 
 
-@app.get("/enquiries")
+@app.get("/enquiries", dependencies=[Depends(require_viewer)])
 def list_enquiries(session: DB) -> list[dict[str, Any]]:
     rows = session.scalars(select(Enquiry).order_by(Enquiry.id.desc())).all()
     quotes = {q.enquiry_id: q.id for q in session.scalars(select(Quote))}
@@ -173,19 +217,19 @@ def list_enquiries(session: DB) -> list[dict[str, Any]]:
     ]
 
 
-@app.post("/enquiries")
+@app.post("/enquiries", dependencies=[Depends(require_manager)])
 def create_enquiry(body: EnquiryIn, session: DB) -> dict[str, Any]:
     return service.enquiry_view(service.create_enquiry(session, body.model_dump()))
 
 
-@app.get("/enquiries/{eid}")
+@app.get("/enquiries/{eid}", dependencies=[Depends(require_viewer)])
 def get_enquiry(eid: str, session: DB) -> dict[str, Any]:
     e = _get(session, Enquiry, eid, "Enquiry")
     quote = session.scalar(select(Quote).where(Quote.enquiry_id == eid))
     return {**service.enquiry_view(e), "quote_id": quote.id if quote else None}
 
 
-@app.post("/enquiries/{eid}/transcribe")
+@app.post("/enquiries/{eid}/transcribe", dependencies=[Depends(require_supervisor)])
 async def transcribe_audio(
     eid: str,
     session: DB,
@@ -193,21 +237,24 @@ async def transcribe_audio(
     fixture: Annotated[str | None, Form()] = None,
 ) -> dict[str, str]:
     e = _get(session, Enquiry, eid, "Enquiry")
-    data = await audio.read() if audio else b""
+    data = b""
+    if audio is not None:
+        raw = await audio.read()
+        data = check_upload("audio", audio.filename or "", audio.content_type or "", raw).data
     text, source = transcribe(data, fixture)
     e.text = (e.text + "\n" + text).strip() if e.text else text
     e.extraction = {}
     return {"text": text, "source": source}
 
 
-@app.post("/enquiries/{eid}/transcript")
+@app.post("/enquiries/{eid}/transcript", dependencies=[Depends(require_manager)])
 def import_transcript(eid: str, body: TranscriptIn, session: DB) -> dict[str, Any]:
     e = _get(session, Enquiry, eid, "Enquiry")
     service.import_transcript(session, e, body.raw, body.roles)
     return service.enquiry_view(e)
 
 
-@app.post("/enquiries/{eid}/speakers")
+@app.post("/enquiries/{eid}/speakers", dependencies=[Depends(require_manager)])
 def transcript_speakers(eid: str, body: TranscriptIn) -> dict[str, Any]:
     from app.domain.transcripts import parse_transcript, speakers
 
@@ -215,7 +262,7 @@ def transcript_speakers(eid: str, body: TranscriptIn) -> dict[str, Any]:
     return {"enquiry_id": eid, "speakers": speakers(segments), "segments": len(segments)}
 
 
-@app.get("/enquiries/{eid}/extract")
+@app.get("/enquiries/{eid}/extract", dependencies=[Depends(require_manager)])
 def extract(eid: str) -> StreamingResponse:
     def work(session: Session) -> Iterator[dict[str, Any]]:
         yield from service.extract_steps(session, _get(session, Enquiry, eid, "Enquiry"))
@@ -223,7 +270,7 @@ def extract(eid: str) -> StreamingResponse:
     return _sse(work)
 
 
-@app.get("/enquiries/{eid}/rough")
+@app.get("/enquiries/{eid}/rough", dependencies=[Depends(require_manager)])
 def rough(eid: str) -> StreamingResponse:
     def work(session: Session) -> Iterator[dict[str, Any]]:
         yield from service.rough_steps(session, _get(session, Enquiry, eid, "Enquiry"))
@@ -231,7 +278,7 @@ def rough(eid: str) -> StreamingResponse:
     return _sse(work)
 
 
-@app.post("/enquiries/{eid}/price")
+@app.post("/enquiries/{eid}/price", dependencies=[Depends(require_manager)])
 def price(eid: str) -> StreamingResponse:
     def work(session: Session) -> Iterator[dict[str, Any]]:
         yield from service.price_steps(session, _get(session, Enquiry, eid, "Enquiry"))
@@ -239,19 +286,19 @@ def price(eid: str) -> StreamingResponse:
     return _sse(work)
 
 
-@app.post("/enquiries/{eid}/screen")
+@app.post("/enquiries/{eid}/screen", dependencies=[Depends(require_manager)])
 def screen(eid: str, session: DB) -> dict[str, Any]:
     return service.screen_enquiry(session, _get(session, Enquiry, eid, "Enquiry"))
 
 
 @app.post("/enquiries/{eid}/screening-decision")
-def screening_decision(eid: str, body: Decision, session: DB) -> dict[str, Any]:
+def screening_decision(actor: Manager, eid: str, body: Decision, session: DB) -> dict[str, Any]:
     e = _get(session, Enquiry, eid, "Enquiry")
-    service.decide_screening(session, e, body.decision, USER)
+    service.decide_screening(session, e, body.decision, actor.id)
     return service.enquiry_view(e)
 
 
-@app.get("/enquiries/{eid}/requirements.pdf")
+@app.get("/enquiries/{eid}/requirements.pdf", dependencies=[Depends(require_viewer)])
 def requirements(eid: str, session: DB) -> Response:
     e = _get(session, Enquiry, eid, "Enquiry")
     if not e.extraction.get("requirements"):
@@ -276,7 +323,7 @@ class QuoteEdit(BaseModel):
     key: str | None = None
 
 
-@app.get("/quotes")
+@app.get("/quotes", dependencies=[Depends(require_viewer)])
 def list_quotes(session: DB) -> list[dict[str, Any]]:
     ctx = build_ctx(session)
     out = []
@@ -295,46 +342,46 @@ def list_quotes(session: DB) -> list[dict[str, Any]]:
     return out
 
 
-@app.get("/quotes/{qid}")
+@app.get("/quotes/{qid}", dependencies=[Depends(require_viewer)])
 def get_quote(qid: str, session: DB) -> dict[str, Any]:
     return service.quote_view(session, _get(session, Quote, qid, "Quote"))
 
 
 @app.patch("/quotes/{qid}")
-def patch_quote(qid: str, body: QuoteEdit, session: DB) -> dict[str, Any]:
+def patch_quote(actor: Manager, qid: str, body: QuoteEdit, session: DB) -> dict[str, Any]:
     q = _get(session, Quote, qid, "Quote")
-    service.edit_quote(session, q, body.model_dump(exclude_none=True), USER)
+    service.edit_quote(session, q, body.model_dump(exclude_none=True), actor.id)
     return service.quote_view(session, q)
 
 
 @app.post("/quotes/{qid}/lines")
-def add_line(qid: str, body: QuoteEdit, session: DB) -> dict[str, Any]:
+def add_line(actor: Manager, qid: str, body: QuoteEdit, session: DB) -> dict[str, Any]:
     if body.op not in ("add_manual", "add_catalogue"):
         raise GuardError("Use op add_manual or add_catalogue")
-    return patch_quote(qid, body, session)
+    return patch_quote(actor, qid, body, session)
 
 
 @app.post("/quotes/{qid}/approve")
-def approve(qid: str, session: DB) -> dict[str, Any]:
+def approve(actor: Owner, qid: str, session: DB) -> dict[str, Any]:
     q = _get(session, Quote, qid, "Quote")
-    service.approve_quote(session, q, USER)
+    service.approve_quote(session, q, actor.id)
     return service.quote_view(session, q)
 
 
 @app.post("/quotes/{qid}/send")
-def send(qid: str, session: DB) -> dict[str, Any]:
+def send(actor: Owner, qid: str, session: DB) -> dict[str, Any]:
     q = _get(session, Quote, qid, "Quote")
-    service.send_quote(session, q, USER)
+    service.send_quote(session, q, actor.id)
     return service.quote_view(session, q)
 
 
 @app.post("/followups/{event_id}/approve")
-def approve_followup(event_id: int, session: DB) -> dict[str, bool]:
-    service.approve_followup(session, event_id, USER)
+def approve_followup(actor: Owner, event_id: int, session: DB) -> dict[str, bool]:
+    service.approve_followup(session, event_id, actor.id)
     return {"ok": True}
 
 
-@app.get("/quotes/{qid}/pdf")
+@app.get("/quotes/{qid}/pdf", dependencies=[Depends(require_viewer)])
 def quote_pdf_route(qid: str, session: DB) -> Response:
     q = _get(session, Quote, qid, "Quote")
     view = service.quote_view(session, q)
@@ -372,12 +419,14 @@ class AcceptIn(BaseModel):
 
 
 @app.get("/public/quote/{tok}")
-def public_quote(tok: str, session: DB) -> dict[str, Any]:
+def public_quote(tok: str, request: Request, session: DB) -> dict[str, Any]:
+    check_public(session, request, "quote", tok, "viewed")
     return service.public_quote(session, tok)
 
 
 @app.post("/public/quote/{tok}/accept")
-def accept(tok: str, body: AcceptIn, session: DB) -> dict[str, str]:
+def accept(tok: str, body: AcceptIn, request: Request, session: DB) -> dict[str, str]:
+    check_public(session, request, "quote", tok, "accept")
     return {"project_id": service.accept_quote(session, tok, body.name, body.agree)}
 
 
@@ -406,7 +455,7 @@ class QuestionIn(BaseModel):
     question: str
 
 
-@app.get("/projects")
+@app.get("/projects", dependencies=[Depends(require_viewer)])
 def list_projects(session: DB) -> list[dict[str, Any]]:
     return [
         {
@@ -421,54 +470,57 @@ def list_projects(session: DB) -> list[dict[str, Any]]:
     ]
 
 
-@app.get("/projects/{pid}")
+@app.get("/projects/{pid}", dependencies=[Depends(require_viewer)])
 def get_project(pid: str, session: DB) -> dict[str, Any]:
     return projects.project_view(session, pid)
 
 
 @app.post("/projects/{pid}/journal")
-def journal(pid: str, body: JournalIn, session: DB) -> dict[str, Any]:
-    projects.add_journal(session, pid, body.text, "supervisor", body.audio_ref)
+def journal(actor: Supervisor, pid: str, body: JournalIn, session: DB) -> dict[str, Any]:
+    projects.add_journal(session, pid, body.text, actor.id, body.audio_ref)
     return projects.project_view(session, pid)
 
 
-@app.get("/projects/{pid}/changes")
+@app.get("/projects/{pid}/changes", dependencies=[Depends(require_viewer)])
 def changes(pid: str, session: DB) -> list[dict[str, Any]]:
     changes_list: list[dict[str, Any]] = projects.project_view(session, pid)["changes"]
     return changes_list
 
 
 @app.patch("/changes/{cid}")
-def price_change(cid: str, body: ChangePrice, session: DB) -> dict[str, Any]:
-    projects.price_change_manually(session, cid, body.model_dump(), USER)
+def price_change(actor: Manager, cid: str, body: ChangePrice, session: DB) -> dict[str, Any]:
+    projects.price_change_manually(session, cid, body.model_dump(), actor.id)
     return projects.project_view(session, _get(session, ChangeRow, cid, "Change").project_id)
 
 
 @app.post("/changes/{cid}/approve-internal")
-def approve_internal(cid: str, session: DB) -> dict[str, Any]:
-    projects.approve_internal(session, cid, USER)
+def approve_internal(actor: Manager, cid: str, session: DB) -> dict[str, Any]:
+    projects.approve_internal(session, cid, actor.id)
     return projects.project_view(session, _get(session, ChangeRow, cid, "Change").project_id)
 
 
 @app.post("/projects/{pid}/revision-review/acknowledge")
-def acknowledge(pid: str, session: DB) -> dict[str, Any]:
-    projects.acknowledge_review(session, pid, USER)
+def acknowledge(actor: Manager, pid: str, session: DB) -> dict[str, Any]:
+    projects.acknowledge_review(session, pid, actor.id)
     return projects.project_view(session, pid)
 
 
 @app.get("/public/change/{tok}")
-def public_change(tok: str, session: DB) -> dict[str, Any]:
+def public_change(tok: str, request: Request, session: DB) -> dict[str, Any]:
+    check_public(session, request, "change", tok, "viewed")
     return projects.public_change(session, tok)
 
 
 @app.post("/public/change/{tok}/approve")
-def client_approve(tok: str, body: NameIn, session: DB) -> dict[str, bool]:
+def client_approve(tok: str, body: NameIn, request: Request, session: DB) -> dict[str, bool]:
+    check_public(session, request, "change", tok, "approve")
     projects.approve_by_client(session, tok, body.name)
     return {"ok": True}
 
 
 @app.post("/public/change/{tok}/question")
-def client_question(tok: str, body: QuestionIn, session: DB) -> dict[str, bool]:
+def client_question(tok: str, body: QuestionIn, request: Request, session: DB) -> dict[str, bool]:
+    check_public(session, request, "change", tok, "question")
     projects.ask_question(session, tok, body.question)
     return {"ok": True}
 
@@ -481,12 +533,12 @@ class InvoiceIn(BaseModel):
 
 
 @app.post("/projects/{pid}/invoice")
-def create_invoice(pid: str, body: InvoiceIn, session: DB) -> dict[str, Any]:
-    inv = projects.create_invoice(session, pid, body.deduct_deposit, USER)
+def create_invoice(actor: Owner, pid: str, body: InvoiceIn, session: DB) -> dict[str, Any]:
+    inv = projects.create_invoice(session, pid, body.deduct_deposit, actor.id)
     return projects.invoice_view(session, inv)
 
 
-@app.get("/invoices")
+@app.get("/invoices", dependencies=[Depends(require_manager)])
 def list_invoices(session: DB) -> list[dict[str, Any]]:
     return [
         {
@@ -499,19 +551,19 @@ def list_invoices(session: DB) -> list[dict[str, Any]]:
     ]
 
 
-@app.get("/invoices/{iid}")
+@app.get("/invoices/{iid}", dependencies=[Depends(require_manager)])
 def get_invoice(iid: str, session: DB) -> dict[str, Any]:
     return projects.invoice_view(session, _get(session, Invoice, iid, "Invoice"))
 
 
 @app.patch("/invoices/{iid}")
-def patch_invoice(iid: str, body: QuoteEdit, session: DB) -> dict[str, Any]:
+def patch_invoice(actor: Owner, iid: str, body: QuoteEdit, session: DB) -> dict[str, Any]:
     inv = _get(session, Invoice, iid, "Invoice")
-    projects.edit_invoice(session, inv, body.model_dump(exclude_none=True), USER)
+    projects.edit_invoice(session, inv, body.model_dump(exclude_none=True), actor.id)
     return projects.invoice_view(session, inv)
 
 
-@app.get("/invoices/{iid}/pdf")
+@app.get("/invoices/{iid}/pdf", dependencies=[Depends(require_manager)])
 def invoice_pdf_route(iid: str, session: DB) -> Response:
     inv = _get(session, Invoice, iid, "Invoice")
     projects.require_reconciled(session, inv)
@@ -526,7 +578,7 @@ def invoice_pdf_route(iid: str, session: DB) -> Response:
     )
 
 
-@app.get("/invoices/{iid}/csv")
+@app.get("/invoices/{iid}/csv", dependencies=[Depends(require_manager)])
 def invoice_csv(iid: str, session: DB) -> Response:
     inv = _get(session, Invoice, iid, "Invoice")
     return Response(
@@ -564,7 +616,7 @@ class CalcIn(BaseModel):
     quantity: int = Field(default=1, ge=1, le=500)
 
 
-@app.get("/materials")
+@app.get("/materials", dependencies=[Depends(require_viewer)])
 def get_materials(
     session: DB, q: str = "", category: str = "", stale: bool = False
 ) -> list[dict[str, Any]]:
@@ -572,27 +624,27 @@ def get_materials(
 
 
 @app.patch("/materials/{mid}")
-def patch_material(mid: str, body: PriceIn, session: DB) -> dict[str, Any]:
-    admin.set_material_price(session, mid, D(body.price_net), body.source, USER)
+def patch_material(actor: Owner, mid: str, body: PriceIn, session: DB) -> dict[str, Any]:
+    admin.set_material_price(session, mid, D(body.price_net), body.source, actor.id)
     return next(m for m in admin.material_list(session, mid) if m["material_id"] == mid)
 
 
-@app.get("/materials/{mid}/history")
+@app.get("/materials/{mid}/history", dependencies=[Depends(require_viewer)])
 def material_history(mid: str, session: DB) -> list[dict[str, Any]]:
     return admin.material_history(session, mid)
 
 
 @app.post("/materials/bulk")
-def bulk(body: BulkIn, session: DB) -> list[dict[str, str]]:
-    return admin.bulk_change(session, body.category, D(body.percent), body.apply, USER)
+def bulk(actor: Owner, body: BulkIn, session: DB) -> list[dict[str, str]]:
+    return admin.bulk_change(session, body.category, D(body.percent), body.apply, actor.id)
 
 
 @app.post("/materials/import")
-def import_materials(body: CsvIn, session: DB) -> dict[str, int]:
-    return admin.import_csv(session, body.csv, USER)
+def import_materials(actor: Owner, body: CsvIn, session: DB) -> dict[str, int]:
+    return admin.import_csv(session, body.csv, actor.id)
 
 
-@app.get("/materials-export.csv")
+@app.get("/materials-export.csv", dependencies=[Depends(require_viewer)])
 def export_materials(session: DB) -> Response:
     return Response(
         materials_csv(session),
@@ -601,34 +653,34 @@ def export_materials(session: DB) -> Response:
     )
 
 
-@app.get("/labour-rates")
+@app.get("/labour-rates", dependencies=[Depends(require_viewer)])
 def labour_rates(session: DB) -> list[dict[str, str]]:
     return admin.labour_list(session)
 
 
-@app.get("/settings")
-def get_settings(session: DB) -> dict[str, Any]:
+@app.get("/settings", dependencies=[Depends(require_manager)])
+def get_firm_settings(session: DB) -> dict[str, Any]:
     return settings(session)
 
 
-@app.post("/settings/preview")
+@app.post("/settings/preview", dependencies=[Depends(require_manager)])
 def preview(body: SettingsIn, session: DB) -> list[dict[str, str]]:
     return admin.preview_settings(session, body.settings, body.labour)
 
 
 @app.patch("/settings")
-def patch_settings(body: SettingsIn, session: DB) -> dict[str, Any]:
-    admin.save_settings(session, body.settings, body.labour, USER)
+def patch_settings(actor: Owner, body: SettingsIn, session: DB) -> dict[str, Any]:
+    admin.save_settings(session, body.settings, body.labour, actor.id)
     return settings(session)
 
 
 @app.patch("/labour-rates")
-def patch_labour(body: SettingsIn, session: DB) -> list[dict[str, str]]:
-    admin.save_settings(session, {}, body.labour, USER)
+def patch_labour(actor: Owner, body: SettingsIn, session: DB) -> list[dict[str, str]]:
+    admin.save_settings(session, {}, body.labour, actor.id)
     return admin.labour_list(session)
 
 
-@app.get("/templates")
+@app.get("/templates", dependencies=[Depends(require_viewer)])
 def list_templates() -> list[dict[str, Any]]:
     return [
         {
@@ -645,7 +697,7 @@ def list_templates() -> list[dict[str, Any]]:
     ]
 
 
-@app.post("/templates/{tid}/calculate")
+@app.post("/templates/{tid}/calculate", dependencies=[Depends(require_manager)])
 def calculate(tid: str, body: CalcIn, session: DB) -> dict[str, Any]:
     ctx = build_ctx(session)
     if tid not in ctx.templates:
@@ -695,12 +747,12 @@ class BenchmarkIn(BaseModel):
     corrections: int = 0
 
 
-@app.get("/capacity")
+@app.get("/capacity", dependencies=[Depends(require_viewer)])
 def capacity(session: DB) -> dict[str, Any]:
     return insights.capacity_view(session)
 
 
-@app.post("/capacity/can-take")
+@app.post("/capacity/can-take", dependencies=[Depends(require_manager)])
 def can_take(body: CanTakeIn, session: DB) -> dict[str, Any]:
     e = _get(session, Enquiry, body.enquiry_id, "Enquiry")
     labour = [lab for i in e.extraction.get("items", []) for lab in i.get("labour", [])]
@@ -709,17 +761,17 @@ def can_take(body: CanTakeIn, session: DB) -> dict[str, Any]:
     return insights.can_take_view(session, labour, e.title)
 
 
-@app.get("/home")
+@app.get("/home", dependencies=[Depends(require_viewer)])
 def home(session: DB) -> dict[str, Any]:
     return insights.home_view(session)
 
 
-@app.get("/impact")
+@app.get("/impact", dependencies=[Depends(require_viewer)])
 def impact(session: DB) -> dict[str, Any]:
     return insights.impact_view(session)
 
 
-@app.post("/impact/simulate")
+@app.post("/impact/simulate", dependencies=[Depends(require_manager)])
 def simulate(body: SimulateIn, session: DB) -> dict[str, Any]:
     for key, value in body.overrides.items():
         try:
@@ -730,16 +782,16 @@ def simulate(body: SimulateIn, session: DB) -> dict[str, Any]:
 
 
 @app.post("/benchmark")
-def add_benchmark(body: BenchmarkIn, session: DB) -> list[dict[str, Any]]:
-    insights.add_benchmark(session, body.model_dump(), USER)
+def add_benchmark(actor: Manager, body: BenchmarkIn, session: DB) -> list[dict[str, Any]]:
+    insights.add_benchmark(session, body.model_dump(), actor.id)
     return insights.benchmark_list(session)
 
 
-@app.get("/benchmark")
+@app.get("/benchmark", dependencies=[Depends(require_viewer)])
 def get_benchmark(session: DB) -> list[dict[str, Any]]:
     return insights.benchmark_list(session)
 
 
-@app.get("/proof")
+@app.get("/proof", dependencies=[Depends(require_viewer)])
 def proof(session: DB) -> dict[str, Any]:
     return insights.proof_view(session)

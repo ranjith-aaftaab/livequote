@@ -1,7 +1,9 @@
 """Browser smoke test of the section 15 demo path (Playwright, Chromium).
 
 Runs only when LIVEQUOTE_UI is set, against running servers (make dev, then make e2e).
-It resets the demo first, so never point it at real data.
+The backend must run with APP_ENV=demo and DEMO_PASSWORD set; the test signs in as the demo
+owner (LIVEQUOTE_PASSWORD, defaults to DEMO_PASSWORD). It resets the demo first, so never point
+it at real data.
 """
 
 import os
@@ -11,7 +13,7 @@ from pathlib import Path
 import pytest
 
 BASE = os.environ.get("LIVEQUOTE_UI", "")
-API = os.environ.get("LIVEQUOTE_API", "http://localhost:8000")
+PASSWORD = os.environ.get("LIVEQUOTE_PASSWORD") or os.environ.get("DEMO_PASSWORD", "")
 SHOTS = Path(os.environ.get("LIVEQUOTE_SHOTS", "reports/screens"))
 TRANSCRIPT = Path(__file__).resolve().parents[1] / "data/seed/transcripts/cafe_lindner.vtt"
 
@@ -25,7 +27,16 @@ def test_demo_path() -> None:  # noqa: PLR0915 - one story, in order
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get("CHROME_PATH") or None)
         page = browser.new_page(viewport={"width": 1440, "height": 1000})
-        page.request.post(f"{API}/demo/reset")
+        # v3: every staff page needs a session
+        page.goto(f"{BASE}/quotes")
+        page.wait_for_url(re.compile(r"/login"))
+        page.get_by_label("E-mail").fill("owner@demo.livequote.app")
+        page.get_by_label("Password").fill(PASSWORD)
+        page.get_by_role("button", name="Sign in").click()
+        page.wait_for_url(re.compile(r"/quotes$"))
+        csrf = next(c["value"] for c in page.context.cookies() if c["name"] == "lq_csrf")
+        r = page.request.post(f"{BASE}/api/demo/reset", headers={"X-CSRF-Token": csrf})
+        assert r.ok, r.status
 
         page.goto(f"{BASE}/enquiries/E-001")
         page.get_by_role("tab", name="Meeting transcript").click()

@@ -18,3 +18,21 @@ Format: decision, alternatives, reason.
 14. **Impact model.** Gross margin, leak and a fixed overhead of 22,500 EUR are separate steps; the overhead is calibrated so the baseline reproduces the deck's 3 % / 15 k EUR. Reason: 25 % gross minus a 17.5 point leak leaves 7.5 %, so a 3 % net needs an explicit overhead.
 15. **Monte Carlo**: numpy, seed 42, 10,000 runs, triangular distributions.
 16. **History** is append-only through SQLite triggers on versions, overrides, events and price history, so even raw SQL cannot edit it.
+
+## v3 (from 25 Dec 2026)
+
+17. **Sessions, not tokens.** Server-side sessions (only the SHA-256 of the cookie is stored), HttpOnly + SameSite=Lax cookie, 12 h lifetime, revoked on logout and on any role or password change. Alternatives: JWT in localStorage, external identity provider. Reason: revocable, unreadable by page scripts, no external service for a two-founder firm.
+18. **CSRF: synchronizer token** held on the session row, echoed in `X-CSRF-Token` for every POST/PATCH/DELETE. Alternatives: SameSite alone, stateless double-submit. Reason: simple, server-checked, testable (T42).
+19. **Rate limits in process memory** (login: 5 free failures per e-mail, then 30 s doubling to 15 min; 30 attempts per IP per 5 min; customer links 60 per token per minute). Alternative: Redis. Reason: one firm runs one API process; documented as a limit.
+20. **Same-site proxy.** The web app forwards `/api/*` to the backend, so cookies are first-party. Alternative: SameSite=None cross-site cookies. Reason: third-party cookies are blocked by several browsers. Vercel falls back to the existing Render URL if `API_PROXY_TARGET` is unset.
+21. **Alembic with a v2 baseline** (`0001_v2_baseline`, `0002_v3_auth`). Existing v2 SQLite files are stamped and upgraded; in-memory test databases use create_all. Append-only triggers are installed by the app and by Alembic. PostgreSQL triggers exist but are **untested**.
+22. **Role policy.** Quote approval and sending, follow-up approval, invoices, prices, settings, users and demo reset are owner-only (guardrail 4 names the owner). Invoice and Settings reads need manager. Supervisor can capture voice and add site notes. GET routes that run extraction need manager. Supervisors see all projects until assignments exist (U4).
+23. **Customer link lifecycle table** (`public_links`), created on first use; expiry = quote validity + 30 days from sending. Unknown, expired and revoked links return the same 404. New tokens use 16 random bytes.
+24. **Demo accounts only with `DEMO_PASSWORD`**; production rejects it. Demo reset keeps accounts and sessions.
+25. **Seeding only in demo.** Production starts empty; the owner can load the indicative starter catalogue once. `DEMO_MODE` now defaults to on only when `APP_ENV=demo`.
+26. **DSGVO anonymisation keeps what the law requires.** With invoices, name and postcode stay and free text is anonymised; without invoices, name and postcode become a pseudonymous reference. Append-only history is kept and reported. Retention periods are not hardcoded; confirm them with the tax advisor.
+27. **Uploads:** allow-list by kind, size per kind, extension and magic-byte checks; images re-encoded without EXIF/GPS; no-op virus-scan hook. Body size capped in middleware (2 MB JSON, 25 MB multipart).
+28. **Two CSPs:** deny-all on the API (PDFs may be framed by the same origin); the web app allows Next.js inline bootstrap scripts only. Nonce-based CSP is later hardening.
+29. **Structured JSON logs** with request ids; customer tokens masked in logged paths; optional Sentry without personal data.
+30. **Text bundle as source.** v3 started from `livequote-source.txt` (no `.git`, binaries or lock file); the patch is applied on top of the real repository.
+

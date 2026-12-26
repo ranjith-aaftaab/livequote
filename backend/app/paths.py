@@ -11,4 +11,6 @@ FIXTURES_DIR = REPO_ROOT / "fixtures"
 
 
 def demo_mode() -> bool:
-    return os.environ.get("DEMO_MODE", "true").lower() == "true"
+    """Replay recorded LLM/STT fixtures. Defaults to on only in demo workspaces (v3)."""
+    default = "true" if os.environ.get("APP_ENV", "demo").lower() == "demo" else "false"
+    return os.environ.get("DEMO_MODE", default).lower() == "true"

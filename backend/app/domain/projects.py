@@ -18,6 +18,7 @@ from app.db.models import (
     ProjectRow,
     Quote,
     QuoteVersion,
+    display_name,
     record_event,
 )
 from app.domain import rule_extract
@@ -203,7 +204,7 @@ def add_journal(
 def _token() -> str:
     import secrets
 
-    return secrets.token_urlsafe(12)
+    return secrets.token_urlsafe(16)
 
 
 def price_change_manually(session: Session, change_id: str, op: dict[str, Any], user: str) -> None:
@@ -432,7 +433,7 @@ def project_view(session: Session, project_id: str) -> dict[str, Any]:
             {
                 "id": j.id,
                 "text": j.text,
-                "author": j.author,
+                "author": display_name(session, j.author),
                 "audio_ref": j.audio_ref,
                 "at": j.at.isoformat(),
             }
@@ -534,7 +535,7 @@ def invoice_view(session: Session, inv: Invoice) -> dict[str, Any]:
                 "field": o.field,
                 "original": o.original,
                 "new": o.new,
-                "user": o.user,
+                "user": display_name(session, o.user),
                 "reason": o.reason,
                 "at": o.at.isoformat(),
             }

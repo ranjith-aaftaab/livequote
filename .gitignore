@@ -10,3 +10,5 @@ node_modules/
 frontend/src/lib/api-types.ts.bak
 .hypothesis/
 *.tsbuildinfo
+backend/ci.db
+backups/

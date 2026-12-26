@@ -1,5 +1,28 @@
 // Thin HTTP client. The frontend holds no business logic and does no price arithmetic.
-export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+// v3: the browser talks to the API on the same site (Next rewrites /api to the backend), so the
+// HttpOnly session cookie is sent and the CSRF token is echoed from the readable lq_csrf cookie.
+export const API = process.env.NEXT_PUBLIC_API_URL ?? "/api";
+
+function csrfToken(): string {
+  if (typeof document === "undefined") return "";
+  const m = document.cookie.match(/(?:^|; )lq_csrf=([^;]*)/);
+  return m?.[1] ? decodeURIComponent(m[1]) : "";
+}
+
+const AUTH_FREE = ["/login", "/setup", "/quote/", "/change/"];
+
+function toLogin(): void {
+  if (typeof window === "undefined") return;
+  const here = window.location.pathname;
+  if (AUTH_FREE.some((p) => here.startsWith(p))) return;
+  window.location.href = `/login?next=${encodeURIComponent(here + window.location.search)}`;
+}
+
+function mutationHeaders(json: boolean): HeadersInit {
+  const h: Record<string, string> = { "X-CSRF-Token": csrfToken() };
+  if (json) h["Content-Type"] = "application/json";
+  return h;
+}
 
 export class ApiError extends Error {
   constructor(
@@ -11,6 +34,7 @@ export class ApiError extends Error {
 }
 
 async function parse<T>(res: Response): Promise<T> {
+  if (res.status === 401) toLogin();
   if (!res.ok) {
     let detail = `Request failed (${res.status}).`;
     try {
@@ -26,21 +50,29 @@ async function parse<T>(res: Response): Promise<T> {
 }
 
 export async function get<T>(path: string): Promise<T> {
-  return parse<T>(await fetch(`${API}${path}`, { cache: "no-store" }));
+  return parse<T>(await fetch(`${API}${path}`, { cache: "no-store", credentials: "include" }));
 }
 
 export async function send<T>(method: "POST" | "PATCH", path: string, body?: unknown): Promise<T> {
   return parse<T>(
     await fetch(`${API}${path}`, {
       method,
-      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      headers: mutationHeaders(true),
       body: body === undefined ? undefined : JSON.stringify(body),
     }),
   );
 }
 
 export async function sendForm<T>(path: string, form: FormData): Promise<T> {
-  return parse<T>(await fetch(`${API}${path}`, { method: "POST", body: form }));
+  return parse<T>(
+    await fetch(`${API}${path}`, {
+      method: "POST",
+      credentials: "include",
+      headers: mutationHeaders(false),
+      body: form,
+    }),
+  );
 }
 
 export type StepEvent = { step: string; status?: string; [key: string]: unknown };
@@ -51,7 +83,12 @@ export async function stream(
   path: string,
   onEvent: (e: StepEvent) => void,
 ): Promise<void> {
-  const res = await fetch(`${API}${path}`, { method });
+  const res = await fetch(`${API}${path}`, {
+    method,
+    credentials: "include",
+    headers: method === "POST" ? mutationHeaders(false) : undefined,
+  });
+  if (res.status === 401) toLogin();
   if (!res.ok || !res.body) throw new ApiError("The step could not start. Try again.", res.status);
   const reader = res.body.getReader();
   const decoder = new TextDecoder();

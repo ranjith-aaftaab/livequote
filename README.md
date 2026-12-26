@@ -21,11 +21,41 @@ The language step never decides money: extraction proposes, deterministic rules 
 
 ## Setup
 
-1. `git clone <repo> && cd livequote` (Python 3.11+, Node 20+)
-2. `cp .env.example .env` (leave the API key empty to run offline with the rule extractor)
+1. `git clone <repo> && cd livequote` (Python 3.12, Node 20+)
+2. `cp .env.example .env` (leave the AI keys empty to run offline with the rule extractor)
 3. `make setup`
-4. `make dev`, then open http://localhost:3000 (API on :8000)
-5. `make check` runs lint, types, tests, eval, backtest and the frontend build
+4. `make dev`, then open http://localhost:3000 (API on :8000). Local dev is a demo workspace:
+   sign in as `owner@demo.livequote.app` (also `manager@`, `supervisor@`, `viewer@`) with the
+   password in `DEMO_PASSWORD` (Makefile default `local-demo-pass`).
+5. `make check` runs lint, types, tests, eval, backtest and the frontend build; `make e2e` runs the
+   browser test against the running servers.
+
+## Accounts, roles and environments (v3)
+
+- **Every staff page and API route needs a sign-in.** Only `/health`, sign-in/setup and the
+  customer links (`/public/...`) are open; a test (T39) fails if a new route forgets this.
+- **Roles:** owner (everything: settings, users, prices, invoices, quote approval and sending),
+  manager (enquiries, quotes, projects; no user admin, cannot approve or send quotes),
+  supervisor (site notes and voice capture), viewer (read-only). Approvals store the person's
+  id, role and time.
+- **First run in production:** the server log prints a one-time setup token. Open `/setup`, paste
+  it, and create the owner account. The owner adds everyone else in Settings.
+- **`APP_ENV`:** `demo` (seed data, demo accounts if `DEMO_PASSWORD` is set, reset button),
+  `development`, `production` (no seeding, no reset route, no API docs, HSTS; startup refuses a
+  missing `SECRET_KEY`, `DATABASE_URL` or a `*` CORS origin). A new production workspace can load
+  the indicative starter catalogue once or import the firm's own CSV.
+- **Hosting:** the browser only talks to the web app; `/api/*` is forwarded to the backend
+  (`API_PROXY_TARGET`, read at build time), so the session cookie is first-party. On Vercel set
+  `API_PROXY_TARGET` and `NEXT_PUBLIC_API_URL=/api`; on Render set `DEMO_PASSWORD` and
+  `CORS_ORIGINS`. Render's free plan has no persistent disk, so it can only host a demo. For real
+  data use `docker compose up -d --build` (SQLite on a volume, nightly backups) or a host with a
+  persistent disk.
+- **Customer links** expire (quote validity + 30 days), can be revoked or reissued by the owner,
+  are rate-limited, carry `noindex`, and every view or acceptance is logged with a hashed IP and
+  the user agent. Acceptance by name and checkbox is a simple electronic acceptance, not a
+  qualified electronic signature.
+- **Data protection:** Settings → Customer data exports or anonymises one customer. Invoices and
+  the append-only audit trail are kept where the law requires; the report says what was kept.
 
 ## Demo script (about 6 minutes)
 
@@ -67,3 +97,6 @@ All 176 catalogue prices are indicative 2026 values for Franconia with `verified
 - Demo data is fictional or indicative; ROI and scenario figures are assumptions [A] until measured with ShopfitCo's data.
 - The live LLM extractor has not been evaluated in this build (no API key was available); the reported eval covers the deterministic rule extractor.
 - No ZUGFeRD or XRechnung export yet.
+- The Gemini AI layer is milestone U2 of v3 and is not built yet.
+- PostgreSQL has equivalent append-only triggers but has not been tested; SQLite is the tested path.
+- Login throttling and link rate limits live in the API process memory: run one API process.

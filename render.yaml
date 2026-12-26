@@ -5,10 +5,21 @@ services:
     rootDir: backend
     plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.api.main:app --host 0.0.0.0 --port $PORT
+    startCommand: uvicorn app.api.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "*"
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.7
+      # Free plan has no persistent disk: the SQLite file is lost on every restart, so this
+      # service stays a demo workspace. For real firm data use a paid plan with a disk
+      # mounted at /var/data, APP_ENV=production and DATABASE_URL=sqlite:////var/data/livequote.db
+      - key: APP_ENV
+        value: demo
       - key: DEMO_MODE
         value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEMO_PASSWORD
+        sync: false   # set in the Render dashboard (12+ characters)
+      - key: CORS_ORIGINS
+        sync: false   # e.g. https://<your-app>.vercel.app

@@ -9,6 +9,7 @@ import {
   Home,
   Inbox,
   LayoutTemplate,
+  LogOut,
   Plus,
   Receipt,
   Search,
@@ -20,27 +21,35 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { t } from "@/i18n";
 import { cn } from "@/lib/cn";
+import { atLeast, signOut, useSession, type Role } from "./session";
 import { Button } from "./ui/button";
 
-const NAV = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/enquiries", label: "Enquiries", icon: Inbox },
-  { href: "/quotes", label: "Quotes", icon: FileText },
-  { href: "/site", label: "Site changes", icon: Hammer },
-  { href: "/invoices", label: "Invoices", icon: Receipt },
-  { href: "/materials", label: "Materials", icon: Boxes },
-  { href: "/labour", label: "Labour and policies", icon: Users },
-  { href: "/templates", label: "Templates", icon: LayoutTemplate },
-  { href: "/capacity", label: "Capacity", icon: CalendarRange },
-  { href: "/impact", label: "Impact", icon: BarChart3 },
-  { href: "/proof", label: "Proof", icon: ClipboardCheck },
-  { href: "/settings", label: "Settings", icon: Settings },
-] as const;
+const NAV: { href: string; label: string; icon: typeof Home; min: Role }[] = [
+  { href: "/", label: "Home", icon: Home, min: "viewer" },
+  { href: "/enquiries", label: "Enquiries", icon: Inbox, min: "viewer" },
+  { href: "/quotes", label: "Quotes", icon: FileText, min: "viewer" },
+  { href: "/site", label: "Site changes", icon: Hammer, min: "viewer" },
+  { href: "/invoices", label: "Invoices", icon: Receipt, min: "manager" },
+  { href: "/materials", label: "Materials", icon: Boxes, min: "viewer" },
+  { href: "/labour", label: "Labour and policies", icon: Users, min: "viewer" },
+  { href: "/templates", label: "Templates", icon: LayoutTemplate, min: "viewer" },
+  { href: "/capacity", label: "Capacity", icon: CalendarRange, min: "viewer" },
+  { href: "/impact", label: "Impact", icon: BarChart3, min: "viewer" },
+  { href: "/proof", label: "Proof", icon: ClipboardCheck, min: "viewer" },
+  { href: "/settings", label: "Settings", icon: Settings, min: "manager" },
+];
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const me = useSession();
+  const initials = (me?.name ?? "?")
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
   return (
     <div className="flex min-h-screen">
       <nav aria-label="Main" className="hidden w-60 shrink-0 bg-ink px-3 py-5 text-white md:block">
@@ -48,7 +57,7 @@ export function Shell({ children }: { children: ReactNode }) {
           LiveQuote
         </Link>
         <ul className="space-y-0.5">
-          {NAV.map(({ href, label, icon: Icon }) => {
+          {NAV.filter((n) => atLeast(me, n.min)).map(({ href, label, icon: Icon }) => {
             const active = href === "/" ? path === "/" : path.startsWith(href);
             return (
               <li key={href}>
@@ -89,17 +98,26 @@ export function Shell({ children }: { children: ReactNode }) {
               className="w-full max-w-md rounded-input border border-border bg-canvas py-2 pl-9 pr-3 text-body"
             />
           </form>
-          <Link href="/enquiries/new">
-            <Button variant="primary">
-              <Plus size={16} aria-hidden /> {t("New enquiry")}
-            </Button>
-          </Link>
+          {atLeast(me, "manager") && (
+            <Link href="/enquiries/new">
+              <Button variant="primary">
+                <Plus size={16} aria-hidden /> {t("New enquiry")}
+              </Button>
+            </Link>
+          )}
           <span
-            aria-label="ShopfitCo"
+            title={me ? `${me.name} (${me.role})` : undefined}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-caption font-semibold text-white"
           >
-            SC
+            <span className="sr-only">
+              Signed in as {me?.name}, {me?.role}
+            </span>
+            <span aria-hidden>{initials}</span>
           </span>
+          <span className="hidden text-caption text-muted lg:inline">{me?.role}</span>
+          <Button variant="ghost" size="sm" onClick={() => void signOut()} aria-label="Sign out">
+            <LogOut size={16} aria-hidden />
+          </Button>
         </header>
         <main className="flex-1 px-4 py-6 md:px-8">{children}</main>
         <footer className="border-t border-border px-4 py-3 text-caption text-muted md:px-8">

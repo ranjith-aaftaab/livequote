@@ -12,3 +12,4 @@ frontend/src/lib/api-types.ts.bak
 *.tsbuildinfo
 backend/ci.db
 backups/
+livequote-source*.txt
